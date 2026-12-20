@@ -1,0 +1,105 @@
+% =============================================================================
+% TATTO-03 — CAPÍTULO 2: ANÁLISIS TEMPORAL, PLANO s Y RESPUESTA EN FRECUENCIA
+% =============================================================================
+
+\chapter[Análisis Temporal y Frecuencial]{Raíces en el Plano \texorpdfstring{$s$}{s}, Respuesta Transitoria y Resonancia Frecuencial}
+\label{chap:transient_frequency_analysis}
+
+Aplicando la transformada unilateral de Laplace con condiciones iniciales nulas ($x(0^-)=\dot{x}(0^-)=0$) a la ecuación canónica~\eqref{eq:canonical_ode}, se obtiene la función de transferencia universal de segundo orden sin ceros:
+\begin{equation}
+    H(s) = \frac{X(s)}{U(s)} = \frac{\wn^2}{s^2 + 2\zeta\wn s + \wn^2}.
+    \label{eq:transfer_function}
+\end{equation}
+Su denominador define el polinomio característico $\Delta(s) = s^2 + 2\zeta\wn s + \wn^2$, cuyas raíces determinan por completo la estabilidad, la morfología temporal y la selectividad frecuencial del circuito~\cite{ogata2010,nise2019}.
+
+\section{Raíces Características y Geometría del Plano Complejo \texorpdfstring{$s$}{s}}
+\label{sec:s_plane_roots}
+
+Resolviendo $\Delta(s) = 0$ mediante la fórmula cuadrática resultan los polos:
+\begin{equation}
+    s_{1,2} = -\zeta\wn \pm \wn\sqrt{\zeta^2 - 1} = -\alpha \pm \sqrt{\alpha^2 - \wn^2},
+    \label{eq:char_roots}
+\end{equation}
+sujetos a las invariantes de Vieta $s_1 + s_2 = -2\zeta\wn$ y $s_1 s_2 = \wn^2$. Según el signo del discriminante $\zeta^2 - 1$ emergen cuatro regímenes dinámicos exhaustivos:
+
+\begin{enumerate}
+    \item \textbf{No amortiguado ($\zeta = 0$):} $s_{1,2} = \pm j\wn$. Polos puramente imaginarios simples; oscilación senoidal persistente a frecuencia $\wn$ (estabilidad marginal).
+    \item \textbf{Subamortiguado ($0 < \zeta < 1$):} $s_{1,2} = -\sigma \pm j\wdamp$, con atenuación $\sigma = \zeta\wn$ y frecuencia natural amortiguada $\wdamp = \wn\sqrt{1 - \zeta^2}$. El módulo radial es constante, $|s_{1,2}| = \sqrt{\sigma^2 + \wdamp^2} = \wn$, de modo que al variar $\zeta\in[0,1]$ los polos describen una semicircunferencia de radio $\wn$ en el semiplano izquierdo con ángulo $\theta = \arccos(\zeta)$ respecto del eje real negativo ($\cos\theta = \zeta$).
+    \item \textbf{Críticamente amortiguado ($\zeta = 1$):} polo real doble $s_1 = s_2 = -\wn$. Punto de ruptura sobre el eje real negativo que delimita la respuesta no oscilatoria más rápida.
+    \item \textbf{Sobreamortiguado ($\zeta > 1$):} dos polos reales negativos distintos $s_{1,2} = -\wn(\zeta \mp \sqrt{\zeta^2 - 1})$. Al crecer $\zeta \gg 1$, el polo dominante lento tiende a $-\wn/(2\zeta)$ y el rápido a $-2\zeta\wn$, haciendo que el circuito se comporte asintóticamente como un sistema de primer orden lento.
+\end{enumerate}
+
+\section{Respuestas al Escalón Unitario en Forma Cerrada}
+\label{sec:step_responses}
+
+Para una entrada escalón $u(t) = \unitstep(t)$ ($U(s) = 1/s$) y $\tau = \wn t \ge 0$, la expansión en fracciones parciales de $X(s) = H(s)/s$ y su antitransformada arrojan los cuatro casos exactos~\cite{alexander2021,nilsson2019,ogata2010}:
+
+\begin{align}
+    \zeta = 0:\quad & x(\tau) = 1 - \cos(\tau), \label{eq:step_undamped} \\
+    0<\zeta<1:\quad & x(\tau) = 1 - e^{-\zeta\tau}\!\left[\cos\!\left(\sqrt{1-\zeta^2}\,\tau\right) + \frac{\zeta}{\sqrt{1-\zeta^2}}\sin\!\left(\sqrt{1-\zeta^2}\,\tau\right)\right] \nonumber \\
+    &\phantom{x(\tau)} = 1 - \frac{e^{-\zeta\tau}}{\sqrt{1-\zeta^2}}\sin\!\left(\sqrt{1-\zeta^2}\,\tau + \theta\right), \qquad \theta = \arccos(\zeta), \label{eq:step_underdamped} \\
+    \zeta = 1:\quad & x(\tau) = 1 - e^{-\tau}(1 + \tau), \label{eq:step_critical} \\
+    \zeta > 1:\quad & x(\tau) = 1 - \frac{p_2 e^{-p_1\tau} - p_1 e^{-p_2\tau}}{2\beta}, \qquad \beta = \sqrt{\zeta^2 - 1},\;\; p_{1,2} = \zeta \mp \beta. \label{eq:step_overdamped}
+\end{align}
+
+\subsection{Deducción de Especificaciones Transitorias ($0 < \zeta < 1$)}
+Derivando~\eqref{eq:step_underdamped} respecto de $t$ (con $\wdamp = \wn\sqrt{1-\zeta^2}$), el término de coseno se cancela exactamente:
+\begin{equation}
+    \dot{x}(t) = \frac{\wn}{\sqrt{1-\zeta^2}}\,e^{-\zeta\wn t}\sin(\wdamp t).
+    \label{eq:step_derivative}
+\end{equation}
+El primer máximo ocurre en el menor $t > 0$ tal que $\sin(\wdamp t) = 0$, es decir, $\wdamp \tp = \pi$:
+\begin{equation}
+    \tp = \frac{\pi}{\wdamp} = \frac{\pi}{\wn\sqrt{1-\zeta^2}} \quad\Longrightarrow\quad \wn\tp = \frac{\pi}{\sqrt{1-\zeta^2}}.
+    \label{eq:peak_time}
+\end{equation}
+Sustituyendo $\tp$ en~\eqref{eq:step_underdamped} y usando $\cos(\pi) = -1$, $\sin(\pi) = 0$, el sobreimpulso unitario $\Mp = x(\tp) - 1$ resulta ser función exclusiva de $\zeta$:
+\begin{equation}
+    \Mp = e^{-\pi\zeta/\sqrt{1-\zeta^2}}, \qquad \%\mathrm{OS} = 100\,\Mp.
+    \label{eq:overshoot}
+\end{equation}
+Análogamente, el tiempo de subida $0\%\to 100\%$ satisface $\sin(\wdamp t_{r,0-100} + \theta) = 0 \implies \wn t_{r,0-100} = (\pi - \arccos\zeta)/\sqrt{1-\zeta^2}$. Finalmente, la envolvente exponencial $\pm e^{-\zeta\wn t}/\sqrt{1-\zeta^2}$ conduce a las cotas clásicas de tiempo de establecimiento~\cite{ogata2010}:
+\begin{equation}
+    \wn t_{s,2\%} \approx \frac{4}{\zeta} \quad\text{(criterio } \pm 2\%\text{)},
+    \qquad
+    \wn t_{s,5\%} \approx \frac{3}{\zeta} \quad\text{(criterio } \pm 5\%\text{)},
+    \label{eq:settling_time}
+\end{equation}
+mientras que los cruces exactos dependen ligeramente de la fase senoidal y se evalúan numéricamente en el Capítulo~\ref{chap:computational_validation}.
+
+\section{Respuesta en Frecuencia, Pico de Resonancia y Ancho de Banda}
+\label{sec:freq_response}
+
+Evaluando~\eqref{eq:transfer_function} sobre el eje imaginario $s = j\omega$ en función de la frecuencia normalizada $r = \omega/\wn \ge 0$:
+\begin{align}
+    H(jr) &= \frac{1}{(1 - r^2) + j(2\zeta r)}, \qquad
+    |H(jr)| = \frac{1}{\sqrt{(1 - r^2)^2 + (2\zeta r)^2}}, \nonumber \\
+    \angle H(jr) &= -\atanTwo(2\zeta r,\, 1 - r^2).
+    \label{eq:bode_eqs}
+\end{align}
+En $r = 1$ ($\omega = \wn$), la ganancia coincide exactamente con el factor de calidad $|H(j1)| = 1/(2\zeta) = Q$ y el desfase es $-90^\circ$. Para $r \gg 1$, $|H(jr)| \approx r^{-2}$, imponiendo una pendiente asintótica de $-40\,\si{\decibel\per\text{dec}}$ y un desfase límite de $-180^\circ$.
+
+\begin{theorem}[Frecuencia de resonancia, pico $\Mr$ y ancho de banda $-3\,\mathrm{dB}$]
+\label{thm:resonance}
+Para el filtro canónico~\eqref{eq:transfer_function}:
+\begin{enumerate}
+    \item Si $0 < \zeta < 1/\sqrt{2} \approx 0.7071$, $|H(jr)|$ posee un único máximo global en
+    \begin{equation}
+        \wres = \wn\sqrt{1 - 2\zeta^2}, \qquad
+        \Mr = \max_{r\ge 0} |H(jr)| = \frac{1}{2\zeta\sqrt{1 - \zeta^2}}.
+        \label{eq:resonance_peak}
+    \end{equation}
+    Si $\zeta \ge 1/\sqrt{2}$, $|H(jr)|$ es monótonamente decreciente y $\Mr = 1$ ($0\,\si{\decibel}$) en $r = 0$.
+    \item Para todo $\zeta \ge 0$, el ancho de banda de $-3\,\si{\decibel}$ (donde $|H(jr_{\mathrm{BW}})| = 1/\sqrt{2}$) viene dado exactamente por:
+    \begin{equation}
+        \frac{\wbw}{\wn} = \sqrt{(1 - 2\zeta^2) + \sqrt{4\zeta^4 - 4\zeta^2 + 2}}.
+        \label{eq:bandwidth_3db}
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Maximizar $|H(jr)|$ equivale a minimizar el denominador cuadrático en $u = r^2 \ge 0$: $g(u) = (1-u)^2 + 4\zeta^2 u$. Derivando, $g'(u) = -2(1-u) + 4\zeta^2 = 0 \implies u^* = 1 - 2\zeta^2$, con $g''(u) = 2 > 0$. La condición de factibilidad $u^* > 0$ exige $\zeta < 1/\sqrt{2}$, en cuyo caso $g(u^*) = (2\zeta^2)^2 + 4\zeta^2(1-2\zeta^2) = 4\zeta^2(1-\zeta^2)$ y $\Mr = 1/\sqrt{g(u^*)} = 1/(2\zeta\sqrt{1-\zeta^2})$. Si $\zeta \ge 1/\sqrt{2}$, $g'(u) \ge 0$ para todo $u\ge 0$, por lo que el mínimo reside en $u=0$ ($\Mr=1$).
+
+Para el ancho de banda, se impone $g(u) = 2$, es decir, $u^2 - 2(1-2\zeta^2)u - 1 = 0$. La única raíz real positiva es $u_{\mathrm{BW}} = (1-2\zeta^2) + \sqrt{(1-2\zeta^2)^2 + 1} = (1-2\zeta^2) + \sqrt{4\zeta^4 - 4\zeta^2 + 2}$, y tomando raíz cuadrada positiva se obtiene~\eqref{eq:bandwidth_3db}.
+\end{proof}

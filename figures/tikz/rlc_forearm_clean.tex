@@ -1,0 +1,286 @@
+\documentclass[border=0pt]{standalone}
+% =============================================================================
+% TATTO-03 (MAX-FONT) — ANTEBRAZO IZQUIERDO (DIAGRAMA FINE-LINE PURO)
+% Circuito RLC Serie + Dual Paralelo + Lugar de Polos Plano s + Respuesta Escalon
+% MediaBox 1:1 identico al Proyecto 01/04: (-2.5,-1.5) rectangle (51,30)
+% 100% tinta negra pura (0 G / 0 g) | fondo transparente | 0 prosa / 0 marcos
+% =============================================================================
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+\tikzset{
+    fl_wire/.style={
+        draw=black, line width=1.80pt, line cap=round, line join=round
+    },
+    fl_wire_arr/.style={
+        draw=black, line width=1.80pt, line cap=round, line join=round,
+        -{Latex[length=3.8mm, width=2.4mm]}
+    },
+    fl_axis/.style={
+        draw=black, line width=1.65pt, line cap=round, line join=round,
+        -{Latex[length=3.6mm, width=2.3mm]}
+    },
+    fl_curve_a/.style={
+        draw=black, line width=2.10pt, line cap=round, line join=round
+    },
+    fl_curve_b/.style={
+        draw=black, line width=1.80pt, line cap=round, line join=round,
+        dash pattern=on 8pt off 4.5pt
+    },
+    fl_curve_c/.style={
+        draw=black, line width=1.70pt, line cap=round, line join=round,
+        dash pattern=on 2.5pt off 3.8pt
+    },
+    fl_dash/.style={
+        draw=black, line width=1.35pt, line cap=round,
+        dash pattern=on 5pt off 4pt
+    },
+    fl_lbl/.style={
+        font=\LARGE\bfseries\boldmath, scale=1.55, text=black, inner sep=1pt
+    },
+    fl_lbl_sm/.style={
+        font=\Large\bfseries\boldmath, scale=1.38, text=black, inner sep=1pt
+    },
+    fl_sign/.style={
+        font=\LARGE\bfseries, scale=1.42, text=black, inner sep=0.6pt
+    }
+}
+
+% --- Helper pure-stroke IEEE symbols (0 G / 0 g, transparent interior) ---
+% Horizontal resistor from (#1,#2) to (#1+2.4,#2)
+\newcommand{\hres}[2]{%
+    \draw[fl_wire] (#1,#2) -- ({#1+0.24},{#2})
+        -- ({#1+0.40},{#2+0.36}) -- ({#1+0.72},{#2-0.36})
+        -- ({#1+1.04},{#2+0.36}) -- ({#1+1.36},{#2-0.36})
+        -- ({#1+1.68},{#2+0.36}) -- ({#1+2.00},{#2-0.36})
+        -- ({#1+2.16},{#2}) -- ({#1+2.40},{#2});
+}
+% Vertical resistor from (#1,#2) down to (#1,#2-2.4)
+\newcommand{\vres}[2]{%
+    \draw[fl_wire] (#1,#2) -- (#1,{#2-0.24})
+        -- ({#1+0.36},{#2-0.40}) -- ({#1-0.36},{#2-0.72})
+        -- ({#1+0.36},{#2-1.04}) -- ({#1-0.36},{#2-1.36})
+        -- ({#1+0.36},{#2-1.68}) -- ({#1-0.36},{#2-2.00})
+        -- (#1,{#2-2.16}) -- (#1,{#2-2.40});
+}
+% Horizontal inductor (4 smooth semi-circles) from (#1,#2) to (#1+2.4,#2)
+\newcommand{\hind}[2]{%
+    \draw[fl_wire] (#1,#2) -- ({#1+0.20},{#2})
+        arc[start angle=180, end angle=0, radius=0.25]
+        arc[start angle=180, end angle=0, radius=0.25]
+        arc[start angle=180, end angle=0, radius=0.25]
+        arc[start angle=180, end angle=0, radius=0.25]
+        -- ({#1+2.40},{#2});
+}
+% Vertical inductor (4 smooth semi-circles) from (#1,#2) down to (#1,#2-2.4)
+\newcommand{\vind}[2]{%
+    \draw[fl_wire] (#1,#2) -- (#1,{#2-0.20})
+        arc[start angle=90, end angle=-90, radius=0.25]
+        arc[start angle=90, end angle=-90, radius=0.25]
+        arc[start angle=90, end angle=-90, radius=0.25]
+        arc[start angle=90, end angle=-90, radius=0.25]
+        -- (#1,{#2-2.40});
+}
+% Vertical capacitor plates centered at (#1,#2) spanning +/-1.20 vertically
+\newcommand{\vcap}[2]{%
+    \draw[fl_wire] (#1,{#2+1.20}) -- (#1,{#2+0.19});
+    \draw[fl_wire] ({#1-0.54},{#2+0.19}) -- ({#1+0.54},{#2+0.19});
+    \draw[fl_wire] ({#1-0.54},{#2-0.19}) -- ({#1+0.54},{#2-0.19});
+    \draw[fl_wire] (#1,{#2-0.19}) -- (#1,{#2-1.20});
+}
+% Ground symbol attached at (#1,#2)
+\newcommand{\gndsym}[2]{%
+    \draw[fl_wire] (#1,#2) -- (#1,{#2-0.62});
+    \draw[fl_wire] ({#1-0.55},{#2-0.62}) -- ({#1+0.55},{#2-0.62});
+    \draw[fl_wire] ({#1-0.35},{#2-0.90}) -- ({#1+0.35},{#2-0.90});
+    \draw[fl_wire] ({#1-0.16},{#2-1.18}) -- ({#1+0.16},{#2-1.18});
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+    % =========================================================================
+    % 1. CIRCUITO RLC SERIE (X: -0.2 -> 11.4, Y: 1.2 -> 10.6)
+    % =========================================================================
+    \coordinate (S_BL) at (1.70, 2.55);
+    \coordinate (S_TL) at (1.70, 8.85);
+    \coordinate (S_TR) at (9.45, 8.85);
+    \coordinate (S_BR) at (9.45, 2.55);
+
+    % Fuente de tension u(t)
+    \draw[fl_wire] (S_BL) -- (1.70, 4.90);
+    \draw[fl_wire] (1.70, 5.70) circle (0.80);
+    \node[fl_sign] at (1.70, 6.06) {$+$};
+    \node[fl_sign] at (1.70, 5.34) {$-$};
+    \draw[fl_wire] (1.70, 6.50) -- (S_TL);
+    \node[fl_lbl, anchor=east] at (0.76, 5.70) {$u(t)$};
+
+    % Rama superior: flecha i(t), R, L
+    \draw[fl_wire_arr] (S_TL) -- (2.82, 8.85);
+    \draw[fl_wire] (2.72, 8.85) -- (3.18, 8.85);
+    \node[fl_lbl, anchor=south] at (2.48, 9.20) {$i(t)$};
+    \hres{3.18}{8.85}
+    \node[fl_lbl, anchor=south] at (4.38, 9.40) {$R$};
+    \draw[fl_wire] (5.58, 8.85) -- (6.25, 8.85);
+    \hind{6.25}{8.85}
+    \node[fl_lbl, anchor=south] at (7.45, 9.40) {$L$};
+    \draw[fl_wire] (8.65, 8.85) -- (S_TR);
+
+    % Capacitor C y tension v_C(t)
+    \draw[fl_wire] (S_TR) -- (9.45, 6.90);
+    \vcap{9.45}{5.70}
+    \draw[fl_wire] (9.45, 4.50) -- (S_BR);
+    \node[fl_lbl, anchor=east] at (8.66, 5.70) {$C$};
+    \node[fl_sign] at (10.46, 6.95) {$+$};
+    \node[fl_lbl, anchor=west] at (10.22, 5.70) {$v_C$};
+    \node[fl_sign] at (10.46, 4.45) {$-$};
+
+    % Retorno inferior y tierra
+    \draw[fl_wire] (S_BR) -- (S_BL);
+    \fill[black] (5.58, 2.55) circle (3.4pt);
+    \gndsym{5.58}{2.55}
+
+    % =========================================================================
+    % 2. CIRCUITO RLC PARALELO DUAL (X: 13.7 -> 26.2, Y: 1.2 -> 10.6)
+    % =========================================================================
+    \coordinate (P_BL) at (16.35, 2.55);
+    \coordinate (P_TL) at (16.35, 8.85);
+    \coordinate (P_TR) at (24.15, 8.85);
+    \coordinate (P_BR) at (24.15, 2.55);
+
+    % Fuente de corriente i_s(t)
+    \draw[fl_wire] (P_BL) -- (16.35, 4.90);
+    \draw[fl_wire] (16.35, 5.70) circle (0.80);
+    \draw[fl_wire_arr] (16.35, 5.14) -- (16.35, 6.26);
+    \draw[fl_wire] (16.35, 6.50) -- (P_TL);
+    \node[fl_lbl, anchor=east] at (15.38, 5.70) {$i_s(t)$};
+
+    % Nodos superior e inferior
+    \draw[fl_wire] (P_TL) -- (P_TR);
+    \draw[fl_wire] (P_BL) -- (P_BR);
+
+    % Rama R
+    \draw[fl_wire] (18.95, 8.85) -- (18.95, 6.90);
+    \vres{18.95}{6.90}
+    \draw[fl_wire] (18.95, 4.50) -- (18.95, 2.55);
+    \node[fl_lbl, anchor=west] at (19.52, 5.70) {$R$};
+
+    % Rama L
+    \draw[fl_wire] (21.55, 8.85) -- (21.55, 6.90);
+    \vind{21.55}{6.90}
+    \draw[fl_wire] (21.55, 4.50) -- (21.55, 2.55);
+    \node[fl_lbl, anchor=west] at (22.10, 5.70) {$L$};
+
+    % Rama C
+    \draw[fl_wire] (P_TR) -- (24.15, 6.90);
+    \vcap{24.15}{5.70}
+    \draw[fl_wire] (24.15, 4.50) -- (P_BR);
+    \node[fl_lbl, anchor=west] at (24.90, 5.70) {$C$};
+
+    % Etiqueta tension de nodo v(t)
+    \node[fl_lbl, anchor=south] at (21.55, 9.20) {$v(t)$};
+    \node[fl_sign] at (24.75, 8.15) {$+$};
+    \node[fl_sign] at (24.75, 3.25) {$-$};
+
+    % Puntos de soldadura y tierra
+    \fill[black] (18.95, 8.85) circle (3.4pt);
+    \fill[black] (21.55, 8.85) circle (3.4pt);
+    \fill[black] (18.95, 2.55) circle (3.4pt);
+    \fill[black] (21.55, 2.55) circle (3.4pt);
+    \gndsym{20.25}{2.55}
+    \fill[black] (20.25, 2.55) circle (3.4pt);
+
+    % =========================================================================
+    % 3. PLANO COMPLEJO s — LUGAR DE POLOS (X: 27.3 -> 36.6, Y: 1.0 -> 10.6)
+    % =========================================================================
+    \coordinate (SO) at (33.55, 5.65);
+    \def\Rad{3.85}
+
+    % Ejes Re(s) e Im(s)
+    \draw[fl_axis] (28.00, 5.65) -- (35.85, 5.65);
+    \draw[fl_axis] (33.55, 1.10) -- (33.55, 10.45);
+    \node[fl_lbl_sm, anchor=north] at (35.15, 5.20) {$\mathrm{Re}\,s$};
+    \node[fl_lbl_sm, anchor=west]  at (33.85, 10.15) {$\mathrm{Im}\,s$};
+
+    % Semicircunferencia |s| = wn (0 <= zeta <= 1)
+    \draw[fl_curve_a] (33.55, {5.65+\Rad})
+        arc[start angle=90, end angle=270, radius=\Rad];
+
+    % Rayo polar a theta = arccos(zeta), zeta = 0.58 -> amplio espacio entre rayo e Im s
+    \pgfmathsetmacro{\zray}{0.58}
+    \pgfmathsetmacro{\ang}{\zray}
+    \pgfmathsetmacro{\px}{33.55 - \Rad*\zray}
+    \pgfmathsetmacro{\py}{5.65 + \Rad*sqrt(1-\zray*\zray)}
+    \pgfmathsetmacro{\pym}{5.65 - \Rad*sqrt(1-\zray*\zray)}
+    \pgfmathsetmacro{\thetaDeg}{acos(-\zray)}
+
+    \draw[fl_dash] (SO) -- (\px, \py);
+    \draw[fl_dash] (SO) -- (\px, \pym);
+    \draw[fl_dash] (\px, \py) -- (\px, \pym);
+
+    % Arco de angulo theta (desde eje real negativo hasta rayo)
+    \draw[fl_wire] ({33.55-1.20}, 5.65)
+        arc[start angle=180, end angle=\thetaDeg, radius=1.20];
+    \node[fl_lbl_sm, anchor=south east] at (32.22, 6.08) {$\theta$};
+
+    % Marcas de polos s_1, s_2 (cruces gruesas)
+    \def\cx{0.26}
+    \draw[fl_wire] ({\px-\cx},{\py-\cx}) -- ({\px+\cx},{\py+\cx});
+    \draw[fl_wire] ({\px-\cx},{\py+\cx}) -- ({\px+\cx},{\py-\cx});
+    \draw[fl_wire] ({\px-\cx},{\pym-\cx}) -- ({\px+\cx},{\pym+\cx});
+    \draw[fl_wire] ({\px-\cx},{\pym+\cx}) -- ({\px+\cx},{\pym-\cx});
+
+    % Etiquetas s_1, s_2, radio wn y punto critico -wn
+    \node[fl_lbl_sm, anchor=south east] at ({\px-0.38}, {\py+0.18}) {$s_1$};
+    \node[fl_lbl_sm, anchor=north east] at ({\px-0.38}, {\pym-0.18}) {$s_2$};
+    \node[fl_lbl_sm, anchor=center] at (32.88, 7.82) {$\omega_n$};
+    \fill[black] (29.70, 5.65) circle (3.6pt);
+    \node[fl_lbl_sm, anchor=north east] at (29.60, 5.30) {$-\omega_n$};
+
+    % =========================================================================
+    % 4. RESPUESTAS AL ESCALON NORMALIZADAS (X: 37.8 -> 49.5, Y: 1.0 -> 10.6)
+    % =========================================================================
+    \coordinate (TO) at (38.30, 2.05);
+    \def\txScale{0.92} % tau in [0, 11.2] -> width 10.3 cm
+    \def\tyScale{4.45} % x in [0, 1.72] -> height 7.65 cm
+
+    % Ejes
+    \draw[fl_axis] (TO) -- ({38.30+11.0}, 2.05);
+    \draw[fl_axis] (TO) -- (38.30, 10.20);
+    \node[fl_lbl_sm, anchor=north] at (48.00, 1.68) {$\omega_n t$};
+    \node[fl_lbl_sm, anchor=east]  at (38.08, 9.75) {$x$};
+
+    % Linea estacionaria x = 1 (discontinua)
+    \draw[fl_dash] (38.30, {2.05+\tyScale}) -- (48.60, {2.05+\tyScale});
+    \node[fl_lbl_sm, anchor=east] at (38.08, {2.05+\tyScale}) {$1$};
+
+    % Curva 1: Subamortiguado zeta = 0.25 (continua gruesa)
+    \draw[fl_curve_a] plot[domain=0:11.0, samples=140, smooth]
+        ({38.30+\txScale*\x},
+         {2.05+\tyScale*(1 - exp(-0.25*\x)*(cos(deg(0.96825*\x)) + (0.25/0.96825)*sin(deg(0.96825*\x))))});
+
+    % Curva 2: Critico zeta = 1.0 (guiones)
+    \draw[fl_curve_b] plot[domain=0:11.0, samples=90, smooth]
+        ({38.30+\txScale*\x},
+         {2.05+\tyScale*(1 - exp(-\x)*(1 + \x))});
+
+    % Curva 3: Sobreamortiguado zeta = 2.0 (puntos)
+    \draw[fl_curve_c] plot[domain=0:11.0, samples=90, smooth]
+        ({38.30+\txScale*\x},
+         {2.05+\tyScale*(1 - ((2+sqrt(3))*exp(-(2-sqrt(3))*\x) - (2-sqrt(3))*exp(-(2+sqrt(3))*\x))/(2*sqrt(3)))});
+
+    % Etiquetas directas despejadas de las curvas
+    \node[fl_lbl_sm, anchor=south] at (41.30, 8.85) {$\zeta<1$};
+    \node[fl_lbl_sm, anchor=south] at (45.95, 6.86) {$\zeta=1$};
+    \node[fl_lbl_sm, anchor=north] at (46.05, 4.92) {$\zeta>1$};
+
+    % =========================================================================
+    % 5. MEDIABOX 1:1 COMPARTIDO CON PROYECTO 01/04 (53.5 x 31.5 cm)
+    % =========================================================================
+    \pgfresetboundingbox
+    \path[use as bounding box] (-2.5,-1.5) rectangle (51,30);
+\end{tikzpicture}
+\end{document}

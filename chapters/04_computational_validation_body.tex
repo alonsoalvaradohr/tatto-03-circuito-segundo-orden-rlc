@@ -1,0 +1,91 @@
+% =============================================================================
+% TATTO-03 — CAPÍTULO 4: VALIDACIÓN COMPUTACIONAL CRUZADA Y AGNOSTICISMO
+% =============================================================================
+
+\chapter[Validación Computacional]{Validación Computacional Cruzada y Prueba de Agnosticismo Paramétrico}
+\label{chap:computational_validation}
+
+Con el propósito de verificar numéricamente cada derivación simbólica sin depender de una única implementación, se ejecutó una validación cruzada independiente entre \textbf{Python} (\texttt{NumPy/SciPy}, integrador \texttt{DOP853}, $\mathrm{rtol}=10^{-11}$, $\mathrm{atol}=10^{-13}$) y \textbf{MATLAB R2026b núcleo} (\texttt{ode45}, $\mathrm{RelTol}=10^{-10}$, $\mathrm{AbsTol}=10^{-12}$, sin toolboxes adicionales). Adicionalmente, se entrega y embebe el netlist paramétrico portable \texttt{rlc\_second\_order\_parametric.cir} (estándar SPICE3f5/NGSPICE~\cite{ngspice2024}). Dado que el binario \texttt{ngspice} no está instalado en el entorno anfitrión, la ejecución numérica certificada 1:1 corresponde a Python y MATLAB, mientras que el archivo \texttt{.cir} queda listo para ejecución directa en cualquier estación con NGSPICE/SPICE3f5.
+
+\section{Colapso Agnóstico de Tres Circuitos Físicos Distintos}
+\label{sec:parametric_collapse}
+
+Para demostrar el Lema~\ref{lem:time_scaling} y la dualidad de la Tabla~\ref{tab:duality_map}, se diseñaron tres circuitos RLC físicamente dispares que abarcan cuatro décadas en frecuencia natural ($\wn\in[10^3, 10^7]\,\si{\radian\per\second}$), distintas impedancias características ($\Zchar\in[10, 250]\,\si{\ohm}$) y ambas topologías (serie y paralelo dual), sintonizados exactamente a $\zeta = 0.25$ ($Q = 2.00$). La Tabla~\ref{tab:physical_circuits} resume sus parámetros físicos y los residuos de integración y conservación energética.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tres circuitos RLC físicos distintos sintonizados a $\zeta = 0.25$ ($Q = 2.00$) y su convergencia cruzada Python--MATLAB.}
+    \label{tab:physical_circuits}
+    \renewcommand{\arraystretch}{1.24}
+    \footnotesize
+    \begin{tabular}{@{}l@{\hspace{5pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{}}
+        \toprule
+        \textbf{Circuito (Topología)} & $R$ ($\si{\ohm}$) & $L$ & $C$ & $\wn$ ($\si{\radian\per\second}$) & $\Zchar$ ($\si{\ohm}$) & \textbf{Err.\ CF (Py)} & \textbf{Py vs.\ ML} \\
+        \midrule
+        A: RF (Serie)           & $50$  & $10\,\mu\mathrm{H}$  & $1\,\mathrm{nF}$  & $10^7$ & $100$ & $4.03\times 10^{-11}$ & $6.41\times 10^{-11}$ \\
+        B: Audio (Serie)        & $125$ & $250\,\mathrm{mH}$   & $4\,\mu\mathrm{F}$ & $10^3$ & $250$ & $6.04\times 10^{-11}$ & $8.98\times 10^{-11}$ \\
+        C: Pot./Ctrl (Paralelo) & $20$  & $1\,\mathrm{mH}$     & $10\,\mu\mathrm{F}$ & $10^4$ & $10$  & $2.51\times 10^{-11}$ & $3.32\times 10^{-11}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Al normalizar la escala temporal mediante $\tau = \wn t \in [0, 20]$ ($401$ muestras) y la salida como $x(\tau) = \vC(t)/V_s$ (circuitos A y B) o $x(\tau) = \iL(t)/I_s$ (circuito C), las tres curvas colapsan sobre la misma trayectoria analítica~\eqref{eq:step_underdamped}:
+\begin{itemize}
+    \item Discrepancia máxima entre pares (Python): $\max|\Delta x|_{\text{A--B}} = 7.101\times 10^{-11}$, $\max|\Delta x|_{\text{A--C}} = 4.030\times 10^{-11}$, $\max|\Delta x|_{\text{B--C}} = 5.977\times 10^{-11}$.
+    \item Discrepancia máxima entre pares (MATLAB \texttt{ode45}): $8.024\times 10^{-11}$.
+    \item Residuo máximo de balance energético $\bigl|\EL + \EC + \ER - \Ein\bigr|$: $3.582\times 10^{-11}$ (Python) y $1.642\times 10^{-10}$ (MATLAB).
+\end{itemize}
+
+\section{Verificación en los Cinco Casos de Amortiguamiento}
+\label{sec:regime_verification}
+
+La Tabla~\ref{tab:regimes_metrics} contrasta las fórmulas analíticas exactas de los Capítulos~\ref{chap:canonical_formulation} y~\ref{chap:transient_frequency_analysis} contra los valores obtenidos de la integración numérica de alta resolución ($\Delta\tau = 10^{-3}$ en $\tau\in[0,30]$) y del cruce independiente Python vs.\ MATLAB en la malla compartida $\tau\in[0,20]$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Métricas temporales y frecuenciales normalizadas extraídas directamente de \texttt{results\_metrics.json} y \texttt{results\_metrics\_matlab.json}.}
+    \label{tab:regimes_metrics}
+    \renewcommand{\arraystretch}{1.24}
+    \footnotesize
+    \begin{tabular}{@{}ccccccccc@{}}
+        \toprule
+        $\zeta$ & $Q$ & $\Mp$ exacto & $\wn\tp$ & $\wn\trise$ (10--90\%) & $\wn\ts$ (2\% / 5\%) & $\wres/\wn$ & $\Mr$ (dB) & $\wbw/\wn$ \\
+        \midrule
+        $0.00$ & $\infty$ & $1.0000$ & $3.1416$ & $1.019$ & --- / ---         & $1.0000$ & $\infty$ & $1.5538$ \\
+        $0.25$ & $2.00$   & $0.4443$ & $3.2446$ & $1.260$ & $14.116$ / $10.789$ & $0.9354$ & $6.3009$ & $1.4845$ \\
+        $0.50$ & $1.00$   & $0.1630$ & $3.6276$ & $1.637$ & $8.076$ / $5.289$   & $0.7071$ & $1.2494$ & $1.2720$ \\
+        $1.00$ & $0.50$   & $0.0000$ & ---      & $3.358$ & $5.833$ / $4.743$   & $0.0000$ & $0.0000$ & $0.6436$ \\
+        $2.00$ & $0.25$   & $0.0000$ & ---      & $8.229$ & $14.877$ / $11.458$ & $0.0000$ & $0.0000$ & $0.2666$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Para referencia, las aproximaciones clásicas de envolvente~\eqref{eq:settling_time} para el régimen subamortiguado arrojan $\wn\ts \approx 16.00$ (2\%) y $12.00$ (5\%) en $\zeta=0.25$, y $8.00$ (2\%) y $6.00$ (5\%) en $\zeta=0.50$. La concordancia global Python--MATLAB se consolida en la Tabla~\ref{tab:crossval_errors}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Resumen de errores máximos absolutos en la validación cruzada Python (\texttt{DOP853}) vs.\ MATLAB~R2026b (\texttt{ode45}).}
+    \label{tab:crossval_errors}
+    \renewcommand{\arraystretch}{1.24}
+    \footnotesize
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.6cm}cc@{}}
+        \toprule
+        \textbf{Prueba de Consistencia} & \textbf{Error Máximo} & \textbf{Criterio} \\
+        \midrule
+        Colapso de 3 circuitos físicos ($\zeta=0.25$, Python) & $7.101\times 10^{-11}$ & $< 10^{-9}$ (\textbf{PASS}) \\
+        Colapso de 3 circuitos físicos ($\zeta=0.25$, MATLAB) & $8.024\times 10^{-11}$ & $< 10^{-7}$ (\textbf{PASS}) \\
+        Forma cerrada vs.\ \texttt{DOP853} (5 regímenes, Python) & $3.105\times 10^{-11}$ & $< 10^{-9}$ (\textbf{PASS}) \\
+        Forma cerrada vs.\ \texttt{ode45} (5 regímenes, MATLAB) & $1.439\times 10^{-10}$ & $< 10^{-7}$ (\textbf{PASS}) \\
+        Discrepancia global Python vs.\ MATLAB (todos) & $1.446\times 10^{-10}$ & $< 10^{-7}$ (\textbf{PASS}) \\
+        Residuo energético (Python / MATLAB) & $7.315{\times}10^{-11}$ / $2.953{\times}10^{-10}$ & $<10^{-9}$/$10^{-7}$ (\textbf{PASS}) \\
+        Bode normalizado Py vs.\ ML (mag.\ / fase) & $7.105{\times}10^{-15}\,\mathrm{dB}$ / $2.842{\times}10^{-14}\,^\circ$ & Prec.\ máq.\ (\textbf{PASS}) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/validation_rlc_regimes.png}
+    \caption{Validación numérica agnóstica (\texttt{TATTO-03}): (a) respuesta al escalón normalizada con superposición exacta de los tres circuitos físicos ($\zeta=0.25$); (b) lugar geométrico de polos en el plano $s$ normalizado; (c) magnitud de Bode con pico resonante $\Mr = 6.30\,\mathrm{dB}$ en $r_r=0.9354$; (d) balance integral entre energía suministrada, almacenada ($\EC, \EL$) y disipada ($\ER$) en el Circuito~B.}
+    \label{fig:validation_rlc}
+\end{figure}

@@ -1,0 +1,76 @@
+{
+  "project": "TATTO-03",
+  "engine": "MATLAB 2026b core (ode45, RelTol=1e-10, AbsTol=1e-12)",
+  "max_abs_diff_vs_python": 1.4463261144292971E-10,
+  "max_abs_diff_circuits_vs_python": 8.9815266335335764E-11,
+  "max_abs_diff_regimes_vs_python": 1.4463261144292971E-10,
+  "max_abs_diff_regimes_vs_closed_form": 1.4391290806617385E-10,
+  "max_collapse_diff_matlab": 8.0236817190382226E-11,
+  "max_energy_balance_residual": 2.9531599388121776E-10,
+  "max_bode_diff_dB": 7.1054273576010019E-15,
+  "max_bode_diff_deg": 2.8421709430404007E-14,
+  "passed": true,
+  "circuits": [
+    {
+      "id": "A_RF_Series",
+      "topology": "series",
+      "wn_rad_s": 1.0E+7,
+      "zeta": 0.25,
+      "max_abs_diff_vs_python": 6.4108274244745189E-11,
+      "max_energy_balance_residual": 1.0119061144564512E-10
+    },
+    {
+      "id": "B_Audio_Series",
+      "topology": "series",
+      "wn_rad_s": 1000,
+      "zeta": 0.25,
+      "max_abs_diff_vs_python": 8.9815266335335764E-11,
+      "max_energy_balance_residual": 1.6420131920824588E-10
+    },
+    {
+      "id": "C_Power_Parallel",
+      "topology": "parallel",
+      "wn_rad_s": 10000,
+      "zeta": 0.25,
+      "max_abs_diff_vs_python": 3.3240965535696887E-11,
+      "max_energy_balance_residual": 3.5640379536516775E-11
+    }
+  ],
+  "regimes": [
+    {
+      "zeta": 0,
+      "regime": "undamped",
+      "max_abs_diff_vs_python": 1.4463261144292971E-10,
+      "max_abs_diff_vs_closed_form": 1.4391290806617385E-10,
+      "max_energy_balance_residual": 2.9531599388121776E-10
+    },
+    {
+      "zeta": 0.25,
+      "regime": "underdamped",
+      "max_abs_diff_vs_python": 2.64124278004374E-11,
+      "max_abs_diff_vs_closed_form": 2.6153745835699738E-11,
+      "max_energy_balance_residual": 2.985700575663941E-11
+    },
+    {
+      "zeta": 0.5,
+      "regime": "underdamped",
+      "max_abs_diff_vs_python": 2.8863356149599895E-11,
+      "max_abs_diff_vs_closed_form": 2.2343127348278813E-11,
+      "max_energy_balance_residual": 5.2652104898243124E-11
+    },
+    {
+      "zeta": 1,
+      "regime": "critical",
+      "max_abs_diff_vs_python": 1.3138823362623953E-11,
+      "max_abs_diff_vs_closed_form": 1.3179457525325233E-11,
+      "max_energy_balance_residual": 8.0293549586940571E-12
+    },
+    {
+      "zeta": 2,
+      "regime": "overdamped",
+      "max_abs_diff_vs_python": 1.4144685422934344E-11,
+      "max_abs_diff_vs_closed_form": 1.3553935751531299E-11,
+      "max_energy_balance_residual": 3.0630609160198219E-11
+    }
+  ]
+}

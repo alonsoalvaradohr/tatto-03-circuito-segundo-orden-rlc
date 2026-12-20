@@ -1,0 +1,48 @@
+\documentclass[border=0pt]{standalone}
+% =============================================================================
+% TATTO-03 (MAX-FONT) — ANTEBRAZO DERECHO (CAPA DE ECUACIONES -45 GRADOS)
+% 7 ecuaciones canonicas de circuitos RLC de segundo orden
+% MediaBox 1:1 identico al Proyecto 01/04: (-2.5,-1.5) rectangle (51,30)
+% Fondo transparente | 0 lineas del diagrama | 0 cajas | 0 prosa | 0 G / 0 g
+% =============================================================================
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+    % 1. Ecuacion diferencial canonica
+    \node[font=\LARGE\bfseries\boldmath, scale=1.78, align=center, rotate=-45, text=black]
+        at (3.9, 21.6) {$\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = \omega_n^2 u(t)$};
+
+    % 2. Frecuencia natural, amortiguamiento y factor de calidad
+    \node[font=\LARGE\bfseries\boldmath, scale=1.72, align=center, rotate=-45, text=black]
+        at (10.2, 22.0) {$\omega_n = \dfrac{1}{\sqrt{LC}},\;\; \zeta = \dfrac{\alpha}{\omega_n},\;\; Q = \dfrac{1}{2\zeta}$};
+
+    % 3. Dualidad serie vs paralelo (frecuencia de Neper)
+    \node[font=\LARGE\bfseries\boldmath, scale=1.80, align=center, rotate=-45, text=black]
+        at (16.7, 22.1) {$\alpha_{\mathrm{s}} = \dfrac{R}{2L},\;\; \alpha_{\mathrm{p}} = \dfrac{1}{2RC}$};
+
+    % 4. Raices caracteristicas en el plano s
+    \node[font=\LARGE\bfseries\boldmath, scale=1.76, align=center, rotate=-45, text=black]
+        at (22.7, 21.9) {$s_{1,2} = -\zeta\omega_n \pm \omega_n\sqrt{\zeta^2 - 1}$};
+
+    % 5. Funcion de transferencia canonica
+    \node[font=\LARGE\bfseries\boldmath, scale=1.74, align=center, rotate=-45, text=black]
+        at (28.7, 21.9) {$H(s) = \dfrac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}$};
+
+    % 6. Sobreimpulso maximo y frecuencia natural amortiguada
+    \node[font=\LARGE\bfseries\boldmath, scale=1.68, align=center, rotate=-45, text=black]
+        at (35.0, 22.0) {$M_p = e^{-\pi\zeta/\sqrt{1-\zeta^2}},\;\; \omega_d = \omega_n\sqrt{1-\zeta^2}$};
+
+    % 7. Pico de resonancia y frecuencia de resonancia
+    \node[font=\LARGE\bfseries\boldmath, scale=1.64, align=center, rotate=-45, text=black]
+        at (41.8, 22.1) {$M_r = \dfrac{1}{2\zeta\sqrt{1-\zeta^2}},\;\; \omega_r = \omega_n\sqrt{1-2\zeta^2}$};
+
+    % MediaBox 1:1 compartido con rlc_forearm_clean.tex y Proyecto 01/04
+    \pgfresetboundingbox
+    \path[use as bounding box] (-2.5,-1.5) rectangle (51,30);
+\end{tikzpicture}
+\end{document}

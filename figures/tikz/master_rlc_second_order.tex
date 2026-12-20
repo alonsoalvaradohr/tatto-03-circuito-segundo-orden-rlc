@@ -1,0 +1,357 @@
+\documentclass[border=10pt]{standalone}
+% =============================================================================
+% TATTO-03 — FIGURA MAESTRA VECTORIAL (STANDALONE)
+% Circuito RLC de Segundo Orden (Serie y Dual Paralelo) + Plano s + PGFPlots
+% Estándar: 100% Monocromático | IEEE Std 315 | Capas PGF aisladas
+% Motor: LuaLaTeX (TeX Live 2025/2026)
+% =============================================================================
+
+\usepackage[spanish,es-tabla]{babel}
+
+% Resolve preamble paths whether compiled from figures/tikz/ or project root
+\IfFileExists{preamble/packages.tex}{%
+    \input{preamble/packages.tex}%
+    \input{preamble/circuitikz_styles.tex}%
+    \input{preamble/macros.tex}%
+}{%
+    \input{../../preamble/packages.tex}%
+    \input{../../preamble/circuitikz_styles.tex}%
+    \input{../../preamble/macros.tex}%
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm, >=Latex]
+
+    % =========================================================================
+    % CAPA CHASSIS: MARCO EXTERIOR Y ENCABEZADO / PIE
+    % =========================================================================
+    \begin{pgfonlayer}{chassis}
+        \draw[rlc_chassis] (0.0, -9.90) rectangle (28.0, 8.40);
+        \fill[FillHeader] (0.0, 7.52) rectangle (28.0, 8.40);
+        \draw[InkBlack, line width=0.85pt] (0.0, 7.52) -- (28.0, 7.52);
+        \fill[FillLight] (0.0, -9.90) rectangle (28.0, -9.12);
+        \draw[InkDark, line width=0.6pt] (0.0, -9.12) -- (28.0, -9.12);
+    \end{pgfonlayer}
+
+    % =========================================================================
+    % CAPA FOREGROUND: TÍTULO Y PIE DOCUMENTAL
+    % =========================================================================
+    \begin{pgfonlayer}{foreground}
+        \node[anchor=west, font=\small\sffamily\bfseries\color{InkBlack}] at (0.40, 7.96)
+            {CIRCUITO RLC DE SEGUNDO ORDEN Y ECUACIÓN DIFERENCIAL CANÓNICA --- ARQUITECTURA DUAL};
+        \node[anchor=east, font=\scriptsize\sffamily\bfseries\color{InkDark}] at (27.60, 7.96)
+            {TATTO-03 \;\textbar\; 100\% SIMBÓLICO \;\textbar\; SERIE \& PARALELO DUAL};
+
+        \node[anchor=west, font=\scriptsize\sffamily\color{InkDark}] at (0.40, -9.51)
+            {Estándar IEEE Std 315 $\cdot$ CircuiTikZ 1.8.5 $\cdot$ PGFPlots 1.18 $\cdot$ Capas PGF (\texttt{chassis}, \texttt{background}, \texttt{main}, \texttt{foreground}) $\cdot$ Agnóstico en $(R,L,C,\wn)$};
+        \node[anchor=east, font=\scriptsize\sffamily\bfseries\color{InkBlack}] at (27.60, -9.51)
+            {Validación: Python DOP853 \& MATLAB R2026b \;\textbar\; SPICE3f5/NGSPICE};
+    \end{pgfonlayer}
+
+    % =========================================================================
+    % CAPA BACKGROUND: CONTENEDORES DE PANELES
+    % =========================================================================
+    \begin{pgfonlayer}{background}
+        % Franja superior de ecuaciones
+        \draw[rlc_panel] (0.35, 5.28) rectangle (9.35, 7.22);
+        \draw[rlc_panel] (9.60, 5.28) rectangle (18.70, 7.22);
+        \draw[rlc_panel] (18.95, 5.28) rectangle (27.65, 7.22);
+
+        % Franja media: esquemáticos + plano s
+        \draw[rlc_panel] (0.35, 0.05) rectangle (9.35, 5.15);
+        \draw[rlc_panel] (9.60, 0.05) rectangle (18.70, 5.15);
+        \draw[rlc_panel] (18.95, 0.05) rectangle (27.65, 5.15);
+
+        % Franja inferior: respuesta temporal + Bode + tabla resumen
+        \draw[rlc_panel] (0.35, -8.82) rectangle (10.60, -0.25);
+        \draw[rlc_panel] (10.85, -8.82) rectangle (20.65, -0.25);
+        \draw[rlc_panel] (20.90, -8.82) rectangle (27.65, -0.25);
+    \end{pgfonlayer}
+
+    % =========================================================================
+    % ENCABEZADOS Y ECUACIONES DE LA FRANJA SUPERIOR
+    % =========================================================================
+    \begin{pgfonlayer}{foreground}
+        \node[rlc_panel_head, anchor=north west, minimum width=9.00cm] at (0.35, 7.22)
+            {1. ECUACIÓN CANÓNICA Y DUALIDAD PARAMÉTRICA};
+        \node[rlc_eq, anchor=west] at (0.52, 6.02) {%
+            $\ddot{x} + 2\zeta\wn\dot{x} + \wn^2 x = \wn^2 u(t), \quad \tau = \wn t$\\[3.5pt]
+            $\wn = \dfrac{1}{\sqrt{LC}}, \;\; \alphas = \dfrac{R}{2L}, \;\; \alphap = \dfrac{1}{2RC}, \;\; \zeta = \dfrac{\alpha}{\wn}$%
+        };
+
+        \node[rlc_panel_head, anchor=north west, minimum width=9.10cm] at (9.60, 7.22)
+            {2. RAÍCES CARACTERÍSTICAS Y MÉTRICAS TEMPORALES};
+        \node[rlc_eq, anchor=west] at (9.77, 6.02) {%
+            $s_{1,2} = -\zeta\wn \pm \wn\sqrt{\zeta^2 - 1}, \quad \wdamp = \wn\sqrt{1-\zeta^2}$\\[3.5pt]
+            $\Mp = e^{-\pi\zeta/\sqrt{1-\zeta^2}}, \;\; \wn\tp = \dfrac{\pi}{\sqrt{1-\zeta^2}}, \;\; \wn\ts \approx \dfrac{4}{\zeta}\;(2\%)$%
+        };
+
+        \node[rlc_panel_head, anchor=north west, minimum width=8.70cm] at (18.95, 7.22)
+            {3. TRANSFERENCIA, RESONANCIA Y ENERGÍA DE LYAPUNOV};
+        \node[rlc_eq, anchor=west] at (19.12, 6.02) {%
+            $H(s) = \dfrac{\wn^2}{s^2 + 2\zeta\wn s + \wn^2}, \;\; Q = \dfrac{1}{2\zeta}$\\[2.5pt]
+            $\Mr = \dfrac{1}{2\zeta\sqrt{1-\zeta^2}}, \;\; \wres = \wn\sqrt{1-2\zeta^2}, \;\; \dot{V} = -P_R \le 0$%
+        };
+
+        % Encabezados franja media
+        \node[rlc_panel_head, anchor=north west, minimum width=9.00cm] at (0.35, 5.15)
+            {A. CIRCUITO RLC SERIE (EXCITACIÓN $\vs(t)$, SALIDA $\vC(t)$)};
+        \node[rlc_panel_head, anchor=north west, minimum width=9.10cm] at (9.60, 5.15)
+            {B. CIRCUITO RLC PARALELO DUAL ($\is(t)$, SALIDA $\iL(t)$)};
+        \node[rlc_panel_head, anchor=north west, minimum width=8.70cm] at (18.95, 5.15)
+            {C. LUGAR DE POLOS EN EL PLANO $s$ ($\zeta \in [0,\infty)$)};
+
+        % Encabezados franja inferior
+        \node[rlc_panel_head, anchor=north west, minimum width=10.25cm] at (0.35, -0.25)
+            {D. RESPUESTA AL ESCALÓN NORMALIZADA $x(\tau)$ VS.\ $\tau = \wn t$};
+        \node[rlc_panel_head, anchor=north west, minimum width=9.80cm] at (10.85, -0.25)
+            {E. MAGNITUD DE BODE NORMALIZADA $|H(jr)|$ VS.\ $r = \omega/\wn$};
+        \node[rlc_panel_head, anchor=north west, minimum width=6.75cm] at (20.90, -0.25)
+            {F. REGÍMENES Y DUALIDAD TOPOLÓGICA};
+    \end{pgfonlayer}
+
+    % =========================================================================
+    % CAPA MAIN: A. ESQUEMÁTICO RLC SERIE (CircuiTikZ IEEE Std 315)
+    % =========================================================================
+    \begin{scope}
+        \draw[rlc_wire]
+            (1.90, 1.30) to[V, l={$\vs(t)$}, invert] (1.90, 3.85)
+            -- (2.95, 3.85)
+            to[R, l={$R$}] (5.20, 3.85)
+            to[L, l={$L$}] (7.45, 3.85)
+            -- (7.60, 3.85)
+            to[C, l_={$C$}] (7.60, 1.30)
+            -- (1.90, 1.30);
+        \node[font=\scriptsize\color{InkBlack}] at (8.18, 3.22) {$+$};
+        \node[rlc_lbl, anchor=west] at (8.00, 2.58) {$\vC(t)$};
+        \node[font=\scriptsize\color{InkBlack}] at (8.18, 1.94) {$-$};
+        \draw[rlc_arrow] (2.05, 4.18) -- (3.00, 4.18);
+        \node[rlc_lbl, anchor=south] at (2.52, 4.20) {$i(t)$};
+        \node[rlc_tap] at (4.85, 1.30) {};
+        \draw (4.85, 1.30) node[ground]{};
+        \node[rlc_note, anchor=north] at (4.85, 0.72)
+            {LVK: $LC\ddot{v}_C + RC\dot{v}_C + v_C = v_s(t) \implies x = \vC/V_s$};
+    \end{scope}
+
+    % =========================================================================
+    % CAPA MAIN: B. ESQUEMÁTICO RLC PARALELO DUAL (CircuiTikZ IEEE Std 315)
+    % =========================================================================
+    \begin{scope}
+        \draw[rlc_wire]
+            (11.15, 1.30) to[isource, l={$\is(t)$}] (11.15, 3.85)
+            -- (17.05, 3.85);
+        \draw[rlc_wire] (11.15, 1.30) -- (17.05, 1.30);
+        \draw[rlc_wire] (13.25, 3.85) to[R, l={$R$}] (13.25, 1.30);
+        \draw[rlc_wire] (15.25, 3.85) to[L, l={$L$}, i>={$\iL$}] (15.25, 1.30);
+        \draw[rlc_wire] (17.05, 3.85) to[C, l_={$C$}] (17.05, 1.30);
+        \node[rlc_lbl, anchor=south] at (14.20, 3.92) {$v(t)$};
+        \node[font=\scriptsize\color{InkBlack}] at (17.62, 3.22) {$+$};
+        \node[rlc_lbl, anchor=west] at (17.46, 2.58) {$v(t)$};
+        \node[font=\scriptsize\color{InkBlack}] at (17.62, 1.94) {$-$};
+        \node[rlc_tap] at (13.25, 3.85) {};
+        \node[rlc_tap] at (15.25, 3.85) {};
+        \node[rlc_tap] at (13.25, 1.30) {};
+        \node[rlc_tap] at (15.25, 1.30) {};
+        \node[rlc_tap] at (14.25, 1.30) {};
+        \draw (14.25, 1.30) node[ground]{};
+        \node[rlc_note, anchor=north] at (14.15, 0.72)
+            {LCK: $LC\ddot{i}_L + \frac{L}{R}\dot{i}_L + i_L = i_s(t) \implies x = \iL/I_s$};
+    \end{scope}
+
+    % =========================================================================
+    % CAPA MAIN: C. LUGAR GEOMÉTRICO DE POLOS EN EL PLANO COMPLEJO s
+    % =========================================================================
+    \begin{scope}
+        \coordinate (SO) at (25.60, 2.55);
+        \def\Rs{1.75}
+        % Ejes Re/Im
+        \draw[rlc_axis] (19.55, 2.55) -- (27.15, 2.55);
+        \draw[rlc_axis] (25.60, 0.55) -- (25.60, 4.58);
+        \node[rlc_note, anchor=north] at (26.75, 2.48) {$\reop(s)$};
+        \node[rlc_note, anchor=east]  at (25.48, 4.48) {$\imop(s)$};
+
+        % Semicircunferencia |s| = wn (0 <= zeta <= 1)
+        \draw[InkBlack, line width=1.1pt] (25.60, {2.55+\Rs})
+            arc[start angle=90, end angle=270, radius=\Rs];
+
+        % Ramas reales sobreamortiguadas (zeta > 1)
+        \draw[InkDark, line width=0.95pt, -{Latex[length=1.8mm,width=1.2mm]}]
+            (23.85, 2.55) -- (20.25, 2.55);
+        \draw[InkDark, line width=0.95pt, -{Latex[length=1.8mm,width=1.2mm]}]
+            (23.85, 2.55) -- (25.25, 2.55);
+
+        % Polo complejo subamortiguado ejemplo (zeta = 0.56)
+        \pgfmathsetmacro{\zp}{0.56}
+        \pgfmathsetmacro{\spx}{25.60 - \Rs*\zp}
+        \pgfmathsetmacro{\spy}{2.55 + \Rs*sqrt(1-\zp*\zp)}
+        \pgfmathsetmacro{\spym}{2.55 - \Rs*sqrt(1-\zp*\zp)}
+        \pgfmathsetmacro{\thp}{acos(-\zp)}
+        \draw[InkMid, densely dashed, line width=0.65pt] (SO) -- (\spx, \spy);
+        \draw[InkMid, densely dashed, line width=0.65pt] (\spx, \spy) -- (\spx, \spym);
+        \draw[InkBlack, line width=0.65pt] ({25.60-0.60}, 2.55)
+            arc[start angle=180, end angle=\thp, radius=0.60];
+        \node[font=\tiny\color{InkBlack}, anchor=south east] at (24.94, 2.70) {$\theta$};
+
+        % Cruces en s1, s2 y marcas en 0, +/-j*wn, -wn
+        \node[font=\footnotesize\bfseries] at (\spx, \spy) {$\times$};
+        \node[font=\footnotesize\bfseries] at (\spx, \spym) {$\times$};
+        \node[font=\tiny\color{InkBlack}, anchor=south east] at ({\spx-0.12}, {\spy+0.04}) {$s_1 = -\sigma + j\wdamp$};
+        \node[font=\tiny\color{InkBlack}, anchor=north east] at ({\spx-0.12}, {\spym-0.04}) {$s_2 = -\sigma - j\wdamp$};
+        \node[font=\tiny\color{InkBlack}, anchor=center] at (25.25, 3.55) {$\wn$};
+        \draw[InkBlack, fill=white, line width=0.75pt] (25.60, {2.55+\Rs}) circle (1.7pt);
+        \draw[InkBlack, fill=white, line width=0.75pt] (25.60, {2.55-\Rs}) circle (1.7pt);
+        \node[font=\tiny\color{InkDark}, anchor=west] at (25.74, {2.55+\Rs-0.02}) {$\zeta=0\;(j\wn)$};
+        \node[font=\tiny\color{InkDark}, anchor=west] at (25.74, {2.55-\Rs}) {$-j\wn$};
+        \fill[InkBlack] (23.85, 2.55) circle (1.9pt);
+        \node[font=\tiny\color{InkBlack}, anchor=north east, fill=FillPanel, inner sep=1pt] at (23.72, 2.38) {$-\wn\;(\zeta=1)$};
+        \node[font=\tiny\color{InkDark}, anchor=south] at (21.65, 2.66) {$\zeta>1$};
+        \node[font=\tiny\color{InkMid}, anchor=north] at (22.65, 0.56)
+            {$\cos\theta = \zeta,\quad |s_{1,2}| = \wn,\quad \sigma = \zeta\wn$};
+    \end{scope}
+
+    % =========================================================================
+    % CAPA MAIN: D. PGFPLOTS — RESPUESTA AL ESCALÓN NORMALIZADA
+    % =========================================================================
+    \begin{axis}[
+        at={(1.60cm,-7.85cm)},
+        width=8.45cm,
+        height=6.55cm,
+        xmin=0, xmax=14,
+        ymin=0, ymax=2.25,
+        xlabel={Tiempo normalizado $\tau = \wn t$ (rad)},
+        ylabel={Respuesta $x(\tau)$},
+        label style={font=\scriptsize},
+        tick label style={font=\tiny},
+        grid=both,
+        grid style={dotted, GridGray, line width=0.35pt},
+        axis line style={InkBlack, line width=0.75pt},
+        legend style={
+            at={(0.98,0.97)}, anchor=north east,
+            font=\tiny, draw=RuleGray, fill=white,
+            inner sep=2pt, cells={anchor=west}
+        },
+        legend columns=2,
+        samples=160,
+        domain=0:14
+    ]
+        \addplot[InkBlack, line width=1.15pt, smooth]
+            {1 - exp(-0.25*x)*(cos(deg(0.96825*x)) + (0.25/0.96825)*sin(deg(0.96825*x)))};
+        \addlegendentry{$\zeta=0.25$}
+
+        \addplot[InkDark, line width=0.95pt, dashdotted, smooth]
+            {1 - exp(-0.5*x)*(cos(deg(0.86603*x)) + (0.5/0.86603)*sin(deg(0.86603*x)))};
+        \addlegendentry{$\zeta=0.50$}
+
+        \addplot[InkBlack, line width=1.0pt, dashed, smooth]
+            {1 - exp(-x)*(1 + x)};
+        \addlegendentry{$\zeta=1.00$}
+
+        \addplot[InkMid, line width=0.9pt, solid, smooth]
+            {1 - ((2+sqrt(3))*exp(-(2-sqrt(3))*x) - (2-sqrt(3))*exp(-(2+sqrt(3))*x))/(2*sqrt(3))};
+        \addlegendentry{$\zeta=2.00$}
+
+        \addplot[InkMuted, line width=0.8pt, dotted, smooth]
+            {1 - cos(deg(x))};
+        \addlegendentry{$\zeta=0$}
+
+        % Referencia estacionaria y marcador de sobreimpulso Mp (zeta=0.25)
+        \draw[RuleGray, dashed, line width=0.55pt] (axis cs:0,1) -- (axis cs:14,1);
+        \draw[InkBlack, <->, line width=0.55pt] (axis cs:3.245,1.0) -- (axis cs:3.245,1.444);
+        \node[font=\tiny\color{InkBlack}, anchor=south, fill=white, inner sep=1pt] at (axis cs:3.25,1.48) {$M_p=44.4\%$};
+        \draw[InkMid, densely dotted, line width=0.5pt] (axis cs:3.245,0.0) -- (axis cs:3.245,1.0);
+        \node[font=\tiny\color{InkDark}, anchor=west, fill=white, inner sep=0.8pt] at (axis cs:3.45,0.22) {$\tau_p=3.24$};
+    \end{axis}
+
+    % =========================================================================
+    % CAPA MAIN: E. PGFPLOTS — MAGNITUD DE BODE NORMALIZADA
+    % =========================================================================
+    \begin{axis}[
+        at={(12.15cm,-7.85cm)},
+        width=8.10cm,
+        height=6.55cm,
+        xmode=log,
+        xmin=0.1, xmax=10,
+        ymin=-42, ymax=12,
+        xlabel={Frecuencia normalizada $r = \omega/\wn$},
+        ylabel={Magnitud $|H(jr)|$ (dB)},
+        label style={font=\scriptsize},
+        tick label style={font=\tiny},
+        grid=both,
+        minor x tick num=9,
+        grid style={dotted, GridGray, line width=0.35pt},
+        axis line style={InkBlack, line width=0.75pt},
+        legend style={
+            at={(0.03,0.03)}, anchor=south west,
+            font=\tiny, draw=RuleGray, fill=white,
+            inner sep=2pt, cells={anchor=west}
+        },
+        samples=160,
+        domain=0.1:10
+    ]
+        \addplot[InkBlack, line width=1.15pt, smooth]
+            {20*log10(1/sqrt((1-x^2)^2 + (2*0.25*x)^2))};
+        \addlegendentry{$\zeta=0.25$}
+
+        \addplot[InkDark, line width=0.95pt, dashdotted, smooth]
+            {20*log10(1/sqrt((1-x^2)^2 + (2*0.50*x)^2))};
+        \addlegendentry{$\zeta=0.50$}
+
+        \addplot[InkMid, line width=0.9pt, dotted, smooth]
+            {20*log10(1/sqrt((1-x^2)^2 + (2*0.70711*x)^2))};
+        \addlegendentry{$\zeta=1/\sqrt{2}$}
+
+        \addplot[InkBlack, line width=0.95pt, dashed, smooth]
+            {20*log10(1/sqrt((1-x^2)^2 + (2*1.00*x)^2))};
+        \addlegendentry{$\zeta=1.00$}
+
+        \addplot[InkMuted, line width=0.85pt, solid, smooth]
+            {20*log10(1/sqrt((1-x^2)^2 + (2*2.00*x)^2))};
+        \addlegendentry{$\zeta=2.00$}
+
+        \draw[RuleGray, dashed, line width=0.55pt] (axis cs:0.1,-3) -- (axis cs:10,-3);
+        \node[font=\tiny\color{InkMid}, anchor=north west] at (axis cs:0.11,-3.5) {$-3\,\mathrm{dB}$};
+        \fill[InkBlack] (axis cs:0.9354,6.30) circle (1.6pt);
+        \node[font=\tiny\color{InkBlack}, anchor=west] at (axis cs:1.15,7.4) {$M_r=6.30\,\mathrm{dB}$};
+    \end{axis}
+
+    % =========================================================================
+    % CAPA MAIN: F. TABLA COMPACTA DE REGÍMENES Y DUALIDAD
+    % =========================================================================
+    \begin{pgfonlayer}{foreground}
+        \node[anchor=north, font=\scriptsize\color{InkBlack}, inner sep=0pt] at (24.28, -1.05) {%
+            \renewcommand{\arraystretch}{1.35}%
+            \begin{tabular}{@{}l@{\hspace{5pt}}l@{\hspace{5pt}}l@{}}
+                \toprule
+                \textbf{Régimen} & \textbf{Condición} & \textbf{Polos $s_{1,2}$} \\
+                \midrule
+                No amort.    & $\zeta = 0$     & $\pm j\wn$ \\
+                Subamort.    & $0<\zeta<1$     & $-\zeta\wn \pm j\wdamp$ \\
+                Crítico      & $\zeta = 1$     & $-\wn$ (doble) \\
+                Sobreamort.  & $\zeta > 1$     & $-\zeta\wn \pm \wn\sqrt{\zeta^2-1}$ \\
+                \bottomrule
+            \end{tabular}%
+        };
+
+        \node[anchor=north, font=\scriptsize\color{InkBlack}, inner sep=0pt] at (24.28, -4.55) {%
+            \renewcommand{\arraystretch}{1.32}%
+            \begin{tabular}{@{}l@{\hspace{6pt}}c@{\hspace{6pt}}c@{}}
+                \toprule
+                \textbf{Parámetro} & \textbf{RLC Serie} & \textbf{RLC Paralelo} \\
+                \midrule
+                Variable $x$    & $\vC / V_s$ & $\iL / I_s$ \\
+                Neper $\alpha$  & $R/(2L)$    & $1/(2RC)$ \\
+                Amort. $\zeta$  & $R/(2\Zchar)$ & $\Zchar/(2R)$ \\
+                Calidad $Q$     & $\Zchar/R$  & $R/\Zchar$ \\
+                $\Zchar$        & $\sqrt{L/C}$ & $\sqrt{L/C}$ \\
+                \bottomrule
+            \end{tabular}%
+        };
+
+        \node[rlc_note, anchor=south] at (24.28, -8.55) {%
+            \textbf{Colapso agnóstico:} $\forall\,R,L,C$ con igual $\zeta$,\\
+            $x(\tau)$ colapsa idénticamente ($\Delta < 10^{-10}$).%
+        };
+    \end{pgfonlayer}
+
+\end{tikzpicture}
+\end{document}

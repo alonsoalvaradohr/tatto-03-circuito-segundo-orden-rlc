@@ -1,0 +1,100 @@
+% =============================================================================
+% TATTO-03 — MODULAR PREAMBLE: MONOCHROME CIRCUiTIKZ / TIKZ / PGFPLOTS STYLES
+% Standard: IEEE Std 315 / CTAN CircuiTikZ 1.8.5 / CTAN PGF 3.1.10+
+% =============================================================================
+
+% --- Multi-Layer Graphics Architecture (PGF Layers) ---
+\pgfdeclarelayer{chassis}
+\pgfdeclarelayer{background}
+\pgfdeclarelayer{foreground}
+\pgfsetlayers{chassis,background,main,foreground}
+
+% --- Monochrome Publication Palette ---
+\definecolor{InkBlack}{gray}{0.00}
+\definecolor{InkDark}{gray}{0.18}
+\definecolor{InkMid}{gray}{0.38}
+\definecolor{InkMuted}{gray}{0.56}
+\definecolor{RuleGray}{gray}{0.72}
+\definecolor{GridGray}{gray}{0.86}
+\definecolor{FillLight}{gray}{0.96}
+\definecolor{FillPanel}{gray}{0.985}
+\definecolor{FillBlock}{gray}{1.00}
+\definecolor{FillHeader}{gray}{0.92}
+
+% --- CircuiTikZ Global Settings (IEEE Std 315 American Style) ---
+\ctikzset{
+    american,
+    cute inductors,
+    bipoles/thickness = 1.15,
+    bipoles/length = 1.15cm,
+    bipoles/resistor/height = 0.24,
+    bipoles/resistor/width = 0.56,
+    bipoles/capacitor/height = 0.42,
+    bipoles/capacitor/width = 0.14,
+    inductors/coils = 4,
+    inductors/width = 0.58,
+    sources/scale = 0.88,
+    grounds/thickness = 1.25,
+    nodes width = 0.045,
+    monopoles/ground/width = 0.22
+}
+
+% --- Monochrome TikZ Vector Styles ---
+\tikzset{
+    rlc_chassis/.style = {
+        draw = InkBlack,
+        fill = FillBlock,
+        line width = 1.0pt
+    },
+    rlc_panel/.style = {
+        draw = InkDark,
+        fill = FillPanel,
+        line width = 0.65pt,
+        rounded corners = 2pt
+    },
+    rlc_panel_head/.style = {
+        font = {\scriptsize\sffamily\bfseries\color{InkBlack}},
+        fill = FillHeader,
+        draw = InkDark,
+        line width = 0.5pt,
+        inner xsep = 6pt,
+        inner ysep = 2.6pt,
+        align = left
+    },
+    rlc_eq/.style = {
+        font = {\footnotesize\color{InkBlack}},
+        align = left,
+        inner sep = 4pt
+    },
+    rlc_wire/.style = {
+        draw = InkBlack,
+        line width = 0.9pt,
+        line cap = round,
+        line join = round
+    },
+    rlc_arrow/.style = {
+        draw = InkBlack,
+        line width = 0.8pt,
+        -{Latex[length=2.1mm, width=1.35mm]}
+    },
+    rlc_axis/.style = {
+        draw = InkBlack,
+        line width = 0.75pt,
+        -{Latex[length=2.0mm, width=1.3mm]}
+    },
+    rlc_tap/.style = {
+        circle,
+        fill = InkBlack,
+        draw = InkBlack,
+        inner sep = 1.35pt
+    },
+    rlc_lbl/.style = {
+        font = {\small\color{InkBlack}},
+        inner sep = 1.8pt
+    },
+    rlc_note/.style = {
+        font = {\scriptsize\color{InkDark}},
+        align = left,
+        inner sep = 1.8pt
+    }
+}

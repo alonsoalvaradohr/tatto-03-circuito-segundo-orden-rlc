@@ -1,0 +1,140 @@
+% =============================================================================
+% TATTO-03 — CAPÍTULO 1: FORMULACIÓN CANÓNICA, DUALIDAD Y ENERGÍA DE LYAPUNOV
+% =============================================================================
+
+\chapter[Formulación Canónica y Dualidad]{Formulación Canónica, Dualidad Topológica y Disipación de Lyapunov}
+\label{chap:canonical_formulation}
+
+Los circuitos RLC de segundo orden constituyen el arquetipo mínimo de todo sistema físico lineal capaz de almacenar, intercambiar y disipar energía en dos modos independientes (eléctrico en el capacitor $C$ y magnético en el inductor $L$, con disipación óhmica en el resistor $R$). Su ecuación diferencial ordinaria (EDO) gobierna de forma idéntica osciladores mecánicos masa-resorte-amortiguador, servomecanismos, filtros analógicos bicuadráticos y redes de distribución eléctrica~\cite{alexander2021,nilsson2019,ogata2010}.
+
+\section{Ecuación Diferencial Canónica Agnóstica}
+\label{sec:canonical_ode}
+
+En forma paramétricamente agnóstica —sin fijar valores numéricos de $R$, $L$, $C$ ni escala temporal—, un sistema lineal invariante en el tiempo (LTI) de segundo orden sin ceros finitos obedece la ecuación canónica:
+\begin{equation}
+    \ddot{x}(t) + 2\zeta\wn\,\dot{x}(t) + \wn^2 x(t) = \wn^2 u(t),
+    \label{eq:canonical_ode}
+\end{equation}
+donde $\wn > 0$ es la \emph{frecuencia natural no amortiguada} ($\si{\radian\per\second}$), $\zeta \ge 0$ es el \emph{factor de amortiguamiento} adimensional, $u(t)$ es la entrada normalizada y $x(t)$ es la salida normalizada. Se definen adicionalmente la \emph{frecuencia de Neper} $\alpha = \zeta\wn$ ($\si{\per\second}$) y el \emph{factor de calidad} $Q$:
+\begin{equation}
+    \zeta = \frac{\alpha}{\wn}, \qquad Q = \frac{1}{2\zeta} = \frac{\wn}{2\alpha}.
+    \label{eq:zeta_Q_def}
+\end{equation}
+
+\begin{lemma}[Invariancia por adimensionalización temporal]
+\label{lem:time_scaling}
+Bajo el cambio de variable $\tau = \wn t$ ($\tau \in [0,\infty)$), la ecuación~\eqref{eq:canonical_ode} se reduce a la forma universal monoparamétrica:
+\begin{equation}
+    \frac{d^2 x(\tau)}{d\tau^2} + 2\zeta\,\frac{dx(\tau)}{d\tau} + x(\tau) = u(\tau).
+    \label{eq:dimensionless_ode}
+\end{equation}
+En consecuencia, cualesquiera dos circuitos RLC físicos (serie o paralelo) con valores arbitrariamente distintos de $(R, L, C, \wn)$ e idénticas condiciones iniciales normalizadas producen exactamente la misma trayectoria $x(\tau)$ siempre que compartan el mismo factor $\zeta$.
+\end{lemma}
+
+\begin{proof}
+Aplicando la regla de la cadena, $\frac{d}{dt} = \wn\frac{d}{d\tau}$ y $\frac{d^2}{dt^2} = \wn^2\frac{d^2}{d\tau^2}$. Sustituyendo en~\eqref{eq:canonical_ode} se obtiene $\wn^2 x''(\tau) + 2\zeta\wn^2 x'(\tau) + \wn^2 x(\tau) = \wn^2 u(\tau)$. Dado que $\wn > 0$, la división por $\wn^2$ cancela íntegramente la escala temporal y demuestra que la solución depende exclusivamente de $\zeta$, de $u(\tau)$ y de $(x(0), x'(0))$.
+\end{proof}
+
+\section{Dualidad Exacta: Circuito RLC Serie vs.\ Paralelo}
+\label{sec:rlc_duality}
+
+Consideremos elementos pasivos lineales e invariantes ($R, L, C > 0$) en sus dos topologías duales fundamentales~\cite{alexander2021,dorf2019,desoer1969}:
+
+\subsection{Topología RLC Serie}
+Excitada por una fuente de tensión $\vs(t)$, la Ley de Voltajes de Kirchhoff (LVK) sobre la malla única establece:
+\begin{equation}
+    L\frac{di(t)}{dt} + R\,i(t) + \vC(t) = \vs(t), \qquad i(t) = C\frac{d\vC(t)}{dt}.
+    \label{eq:kvl_series}
+\end{equation}
+Al sustituir $i(t)$ y dividir por $LC$, resulta la EDO para la tensión normalizada $x(t) = \vC(t)/V_s$ bajo $u(t) = \vs(t)/V_s$:
+\begin{equation}
+    \ddot{v}_C + \frac{R}{L}\dot{v}_C + \frac{1}{LC}\vC = \frac{1}{LC}\vs(t)
+    \implies
+    \wn = \frac{1}{\sqrt{LC}}, \quad \alphas = \frac{R}{2L}, \quad \zetas = \frac{R}{2}\sqrt{\frac{C}{L}}.
+    \label{eq:series_params}
+\end{equation}
+
+\subsection{Topología RLC Paralelo Dual}
+Excitada por una fuente de corriente $\is(t)$, la Ley de Corrientes de Kirchhoff (LCK) sobre el nodo superior establece:
+\begin{equation}
+    C\frac{dv(t)}{dt} + \frac{v(t)}{R} + \iL(t) = \is(t), \qquad v(t) = L\frac{d\iL(t)}{dt}.
+    \label{eq:kcl_parallel}
+\end{equation}
+Al sustituir $v(t)$ y dividir por $LC$, la corriente en el inductor $x(t) = \iL(t)/I_s$ (con $u(t) = \is(t)/I_s$) satisface exactamente la misma forma canónica~\eqref{eq:canonical_ode}:
+\begin{equation}
+    \ddot{i}_L + \frac{1}{RC}\dot{i}_L + \frac{1}{LC}\iL = \frac{1}{LC}\is(t)
+    \implies
+    \wn = \frac{1}{\sqrt{LC}}, \quad \alphap = \frac{1}{2RC}, \quad \zetap = \frac{1}{2R}\sqrt{\frac{L}{C}}.
+    \label{eq:parallel_params}
+\end{equation}
+
+Definiendo la \emph{impedancia característica} $\Zchar = \sqrt{L/C}$, la Tabla~\ref{tab:duality_map} sintetiza el isomorfismo exacto entre ambas topologías.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Correspondencia dual exacta entre circuitos RLC serie y paralelo.}
+    \label{tab:duality_map}
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Magnitud o Ley} & \textbf{RLC Serie (LVK)} & \textbf{RLC Paralelo Dual (LCK)} \\
+        \midrule
+        Excitación independiente & Tensión $\vs(t)$ & Corriente $\is(t)$ \\
+        Variable canónica $x(t)$ & $\vC(t)/V_s$ & $\iL(t)/I_s$ \\
+        Variable de flujo/tensión & $i(t) = C\dot{v}_C(t)$ & $v(t) = L\dot{i}_L(t)$ \\
+        Parámetro disipativo & Resistencia $R$ ($\si{\ohm}$) & Conductancia $G = 1/R$ ($\si{\siemens}$) \\
+        Frecuencia natural $\wn$ & $1/\sqrt{LC}$ & $1/\sqrt{LC}$ \\
+        Frecuencia de Neper $\alpha$ & $\alphas = R/(2L)$ & $\alphap = 1/(2RC)$ \\
+        Factor de amortiguamiento $\zeta$ & $\zetas = R/(2\Zchar)$ & $\zetap = \Zchar/(2R)$ \\
+        Factor de calidad $Q = 1/(2\zeta)$ & $\Qs = \Zchar/R = \wn L/R$ & $\Qp = R/\Zchar = \wn R C$ \\
+        Energía potencial/cinética & $\frac{1}{2}C\vC^2$ / $\frac{1}{2}L\iL^2$ & $\frac{1}{2}L\iL^2$ / $\frac{1}{2}C\vC^2$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{remark}[Diferencia entre $\iL(t)$ y $v(t)$ en el RLC paralelo]
+Mientras $\iL(t)/I_s$ reproduce exactamente la función de transferencia pasabajas canónica $H(s) = \wn^2/(s^2 + 2\zeta\wn s + \wn^2)$, la tensión de nodo $v(t) = L\,d\iL/dt$ incorpora un cero en el origen ($V(s)/I_s(s) = \frac{1}{C}\frac{s}{s^2+2\alphap s+\wn^2}$), comportándose como filtro pasabanda proporcional a la derivada de la respuesta al escalón canónica.
+\end{remark}
+
+\section{Representación en Espacio de Estados}
+\label{sec:state_space_rlc}
+
+Adoptando el vector de estado físico $\mathbf{z}(t) = [\vC(t),\,\iL(t)]^\top$ en el caso serie (o $[\iL(t),\,v(t)]^\top$ en el paralelo), las ecuaciones~\eqref{eq:kvl_series} y~\eqref{eq:kcl_parallel} se escriben como $\dot{\mathbf{z}} = \mathbf{A}\mathbf{z} + \mathbf{B}u$:
+\begin{equation}
+    \mathbf{A}_{\mathrm{s}} = \begin{bmatrix} 0 & 1/C \\ -1/L & -R/L \end{bmatrix}, \;
+    \mathbf{B}_{\mathrm{s}} = \begin{bmatrix} 0 \\ 1/L \end{bmatrix};
+    \qquad
+    \mathbf{A}_{\mathrm{p}} = \begin{bmatrix} 0 & 1/L \\ -1/C & -1/(RC) \end{bmatrix}, \;
+    \mathbf{B}_{\mathrm{p}} = \begin{bmatrix} 0 \\ 1/C \end{bmatrix}.
+    \label{eq:ss_rlc}
+\end{equation}
+Ambas matrices poseen idéntico polinomio característico $\det(s\mathbf{I}-\mathbf{A}) = s^2 + 2\zeta\wn s + \wn^2$, invariante bajo la sustitución dual $L \leftrightarrow C$, $R \leftrightarrow 1/R$.
+
+\section{Energía Almacenada y Estabilidad de Lyapunov}
+\label{sec:lyapunov_energy}
+
+\begin{theorem}[Estabilidad asintótica global vía energía electromagnética]
+\label{thm:lyapunov_rlc}
+Para todo circuito RLC pasivo con $L > 0$, $C > 0$ y disipación estrictamente positiva ($0 < R < \infty$), el equilibrio autónomo $\mathbf{z}^* = \mathbf{0}$ (entrada nula) es globalmente asintóticamente estable.
+\end{theorem}
+
+\begin{proof}
+Considérese la energía electromagnética total como función candidata de Lyapunov~\cite{desoer1969,khalil2002}:
+\begin{equation}
+    V(\mathbf{z}) = \EC + \EL = \frac{1}{2}C\vC^2 + \frac{1}{2}L\iL^2.
+    \label{eq:lyapunov_V}
+\end{equation}
+Claramente $V(\mathbf{0}) = 0$, $V(\mathbf{z}) > 0$ para todo $\mathbf{z}\neq\mathbf{0}$ y $V$ es radialmente no acotada. Derivando a lo largo de las trayectorias autónomas~\eqref{eq:ss_rlc}:
+\begin{itemize}
+    \item \emph{Serie:} $\dot{V} = C\vC(\iL/C) + L\iL(-\vC/L - R\iL/L) = -R\iL^2 = -P_R \le 0$.
+    \item \emph{Paralelo:} $\dot{V} = L\iL(v/L) + Cv(-\iL/C - v/(RC)) = -v^2/R = -P_R \le 0$.
+\end{itemize}
+Dado que $\dot{V}(\mathbf{z})$ es solo semidefinida negativa, se invoca el Principio de Invarianza de LaSalle sobre el conjunto $S = \{\mathbf{z}\in\mathbb{R}^2 : \dot{V}(\mathbf{z}) = 0\}$. En la topología serie, $\mathbf{z}\in S \implies \iL(t)\equiv 0 \implies \dot{i}_L(t)\equiv 0 \implies \vC(t) = -L\dot{i}_L - R\iL \equiv 0$. De forma dual en la topología paralelo, $v(t)\equiv 0 \implies \dot{v}(t)\equiv 0 \implies \iL(t) \equiv 0$. Por tanto, el único conjunto invariante contenido en $S$ es $\{\mathbf{0}\}$, garantizando estabilidad asintótica global.
+\end{proof}
+
+Bajo excitación forzada $u(t)\neq 0$, el balance energético instantáneo $\dot{\mathcal{E}}_L + \dot{\mathcal{E}}_C + P_R = P_{\mathrm{in}}$ integrado en $[0, t]$ rinde la identidad conservativa que se verifica numéricamente en el Capítulo~\ref{chap:computational_validation}:
+\begin{equation}
+    \EL(t) + \EC(t) + \int_0^t P_R(t')\,dt' = \Ein(t) = \int_0^t P_{\mathrm{fuente}}(t')\,dt'.
+    \label{eq:energy_balance}
+\end{equation}
+En particular, para un escalón unitario aplicado con condiciones iniciales nulas, al alcanzar el estado estacionario ($\iL(\infty)=0$, $\vC(\infty)=V_s$ en serie), la energía almacenada vale $\frac{1}{2}CV_s^2$, la energía entregada por la fuente vale $CV_s^2$ y exactamente la mitad ($\frac{1}{2}CV_s^2$) se disipa en el resistor independientemente del valor finito de $R$ (y análogamente $\frac{1}{2}LI_s^2$ en el dual paralelo).

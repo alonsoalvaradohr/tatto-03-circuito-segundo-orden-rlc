@@ -1,0 +1,91 @@
+* ============================================================================
+* TATTO-03 — Parametric Second-Order RLC Digital Twin (SPICE3f5 / NGSPICE)
+* Topic: Series RLC & Dual Parallel RLC across damping regimes
+*   Regimes: Underdamped (zeta=0.25), Critical (zeta=1.0), Overdamped (zeta=2.0)
+*   Note: Portable SPICE3f5/NGSPICE deck. Cross-validated numerical runs in
+*         this environment are executed by Python (DOP853) and MATLAB R2026b
+*         (ode45) since ngspice is not installed on the build host.
+* ============================================================================
+
+.title TATTO-03 Parametric Second-Order RLC (Series and Dual Parallel)
+
+* --- Canonical parametric defaults (Circuit B: audio ms scale, zeta = 0.25) ---
+.param Lser   = 250m
+.param Cser   = 4u
+.param zeta_t = 0.25
+.param Z0ser  = {sqrt(Lser/Cser)}
+.param Rser   = {2*zeta_t*Z0ser}
+
+* --- Dual parallel RLC parameters (Circuit C: control 100 us scale, zeta = 0.25) ---
+.param Lpar   = 1m
+.param Cpar   = 10u
+.param Z0par  = {sqrt(Lpar/Cpar)}
+.param Rpar   = {Z0par/(2*zeta_t)}
+
+* --- Reusable parametric subcircuits ---
+.subckt rlc_series in out gnd params: R=125 L=250m C=4u
+R1 in  n1  {R}
+L1 n1  out {L} ic=0
+C1 out gnd {C} ic=0
+.ends rlc_series
+
+.subckt rlc_parallel_dual ref top params: R=20 L=1m C=10u
+* Driven by current source injected into node top; inductor current i(Lsense)
+* satisfies the exact dual canonical step-response ODE.
+Rp     top ref {R}
+Cp     top ref {C} ic=0
+Vsense top nL DC 0
+Lp     nL  ref {L} ic=0
+.ends rlc_parallel_dual
+
+* --- Testbench 1: Series RLC (step + AC unit excitation) ---
+Vs_ser n_in_s 0 PULSE(0 1 0 1n 1n 100 200) AC 1 0
+Xser   n_in_s vC_ser 0 rlc_series R={Rser} L={Lser} C={Cser}
+
+* --- Testbench 2: Dual Parallel RLC (unit current step + AC unit excitation) ---
+Is_par 0 n_top_p PULSE(0 1 0 1n 1n 100 200) AC 1 0
+Xpar   0 n_top_p rlc_parallel_dual R={Rpar} L={Lpar} C={Cpar}
+* Normalized probe note: i(Xpar.Lsense) == normalized step response x(tau)
+
+* --- Testbench 3: Parametric sweep instances (same wn = 1000 rad/s) ---
+* Critical damping: zeta = 1.0 -> R = 2*Z0 = 500 Ohm
+Vs_crit n_in_c 0 PULSE(0 1 0 1n 1n 100 200) AC 1 0
+Xcrit   n_in_c vC_crit 0 rlc_series R={2*Z0ser} L={Lser} C={Cser}
+
+* Overdamped: zeta = 2.0 -> R = 4*Z0 = 1000 Ohm
+Vs_over n_in_o 0 PULSE(0 1 0 1n 1n 100 200) AC 1 0
+Xover   n_in_o vC_over 0 rlc_series R={4*Z0ser} L={Lser} C={Cser}
+
+* --- Testbench 4: RF microsecond Series RLC (Circuit A, wn = 1e7 rad/s, zeta = 0.25) ---
+Vs_rf n_in_rf 0 PULSE(0 1 0 1p 1p 1m 2m) AC 1 0
+Xrf   n_in_rf vC_rf 0 rlc_series R=50 L=10u C=1n
+
+* --- Batch analyses ---
+.options method=gear reltol=1e-6 abstol=1e-12
+.tran 10u 16m 0 10u uic
+.ac dec 200 1 100k
+
+* --- NGSPICE interactive / batch control block ---
+.control
+  set filetype=ascii
+  tran 10u 16m 0 10u uic
+  meas tran vC_peak MAX v(vC_ser)
+  meas tran t_peak  WHEN v(vC_ser)=vC_peak
+  meas tran iL_par_max MAX i(v.xpar.vsense)
+  wrdata rlc_tran_regimes.dat v(vC_ser) v(vC_crit) v(vC_over)
+
+  ac dec 200 1 100k
+  meas ac Mr_lin MAX vmag(vC_ser)
+  meas ac f_res  WHEN vmag(vC_ser)=Mr_lin
+  wrdata rlc_ac_regimes.dat vmag(vC_ser) vmag(vC_crit) vmag(vC_over)
+
+  * --- Optional zeta sweep loop in NGSPICE ---
+  foreach zval 0.25 0.50 1.00 2.00
+    let rval = 2 * $zval * sqrt(0.25 / 4e-6)
+    alterparam Rser = $&rval
+    reset
+    run
+  end
+.endc
+
+.end

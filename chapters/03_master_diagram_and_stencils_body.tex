@@ -1,0 +1,73 @@
+% =============================================================================
+% TATTO-03 — CAPÍTULO 3: DIAGRAMA MAESTRO VECTORIAL Y PLANTILLAS FINE-LINE
+% =============================================================================
+\IfFileExists{figures/tikz/master_rlc_second_order.tex}{%
+    \def\MasterRLCPath{figures/tikz/master_rlc_second_order}%
+}{%
+    \def\MasterRLCPath{../figures/tikz/master_rlc_second_order}%
+}
+
+\chapter[Diagrama Maestro y Plantillas]{Síntesis Vectorial: Diagrama Maestro y Plantillas Fine-Line}
+\label{chap:master_diagram_and_stencils}
+
+De acuerdo con el estándar de ingeniería gráfica del ecosistema \texttt{Tatto} (IEEE Std~315~\cite{ieee315}, CircuiTikZ~1.8.5~\cite{circuitikz2025}, PGF/TikZ~\cite{pgf2023} y PGFPlots~\cite{pgfplots2023}), toda la teoría de los Capítulos~\ref{chap:canonical_formulation} y~\ref{chap:transient_frequency_analysis} se condensa en una lámina maestra monocromática completamente vectorial, junto con plantillas de línea fina (\emph{fine-line}) de tinta negra pura (\texttt{0 G / 0 g}) escaladas 1:1 con los Proyectos~01 y~04.
+
+\section{Arquitectura por Capas de la Lámina Maestra}
+\label{sec:master_layers}
+
+El archivo \texttt{figures/tikz/master\_rlc\_second\_order.tex} emplea cuatro capas PGF estrictamente aisladas (\texttt{chassis}, \texttt{background}, \texttt{main}, \texttt{foreground}) para impedir colisiones entre contenedores, trazos eléctricos, curvas paramétricas y rótulos:
+\begin{itemize}
+    \item \textbf{\texttt{chassis}:} bastidor perimetral monocromático ($28.0 \times 18.3\,\si{\centi\meter}$), barra de título y pie técnico.
+    \item \textbf{\texttt{background}:} nueve paneles delimitados sin relleno cromático para las franjas analítica, esquemática/geométrica y gráfica/tabular.
+    \item \textbf{\texttt{main}:} esquemáticos RLC serie y paralelo dual sintetizados con primitivas CircuiTikZ IEEE, semicírculo de polos en el plano $s$, curvas de respuesta temporal normalizada y magnitud de Bode en PGFPlots.
+    \item \textbf{\texttt{foreground}:} encabezados de panel, ecuaciones canónicas agnósticas y tablas comparativas de regímenes y dualidad.
+\end{itemize}
+
+\begin{landscape}
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{\MasterRLCPath.pdf}
+    \caption{Diagrama maestro vectorial agnóstico (\texttt{TATTO-03}): ecuaciones canónicas, topologías duales RLC serie y paralelo (IEEE Std~315), lugar geométrico de polos en el plano complejo $s$, respuestas normalizadas al escalón y magnitud de Bode en PGFPlots.}
+    \label{fig:master_rlc}
+\end{figure}
+\end{landscape}
+
+\section{Plantillas Vectoriales de Antebrazo (Estándar 1:1)}
+\label{sec:forearm_stencils}
+
+Para transferencia estética de alta precisión, se generan adicionalmente dos capas vectoriales independientes en tinta negra pura (\texttt{0 G / 0 g}), sin rellenos grises ni prosa explicativa, compartiendo el exacto \texttt{MediaBox} de los Proyectos~01 y~04: $[-2.5, 51.0]\times[-1.5, 30.0]\,\si{\centi\meter}$ ($1516.535 \times 892.913\,\mathrm{pt}$, equivalente a $6319 \times 3721\,\mathrm{px}$ a $300\,\mathrm{dpi}$):
+
+\begin{enumerate}
+    \item \textbf{Antebrazo izquierdo (\texttt{rlc\_forearm\_clean.\{tex,pdf,png\}}):} franja longitudinal ($Y\in[0,12]\,\si{\centi\meter}$, $X\in[0,49]\,\si{\centi\meter}$) que integra de izquierda a derecha el circuito RLC serie, el dual paralelo, la semicircunferencia de polos en el plano $s$ y la familia normalizada de respuestas al escalón ($\zeta<1$, $\zeta=1$, $\zeta>1$).
+    \item \textbf{Antebrazo derecho (\texttt{rlc\_forearm\_math\_clean.\{tex,pdf,png\}}):} siete ecuaciones canónicas escalonadas longitudinalmente a $-45^\circ$ con tipografía máxima (\emph{MAX-FONT}), cero solapamiento entre las $21$ parejas y márgenes perimetrales seguros $\ge 70\,\mathrm{px}$.
+    \item \textbf{Prueba de registro (\texttt{rlc\_forearm\_overlay.\{tex,pdf,png\}}):} superposición directa de ambas capas con anclaje \texttt{south west} y desplazamiento nulo ($0.000\,\mathrm{pt}$).
+\end{enumerate}
+
+Asimismo, cada ecuación se entrega como artefacto individual horizontal ($0^\circ$, \texttt{border=10pt}, \texttt{scale=2.2}) en \texttt{figures/tikz/equations/} y \texttt{figures/renders/equations/}, enumeradas en la Tabla~\ref{tab:standalone_equations}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Catálogo de las siete ecuaciones canónicas standalone (\texttt{0 G / 0 g}, $300\,\mathrm{dpi}$).}
+    \label{tab:standalone_equations}
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{@{}cll@{}}
+        \toprule
+        \textbf{ID} & \textbf{Archivo Base} & \textbf{Ecuación Simbólica Agnóstica} \\
+        \midrule
+        1 & \texttt{eq\_01\_canonical\_ode} & $\ddot{x} + 2\zeta\wn\dot{x} + \wn^2 x = \wn^2 u(t)$ \\
+        2 & \texttt{eq\_02\_wn\_zeta\_Q} & $\wn = \frac{1}{\sqrt{LC}},\;\; \zeta = \frac{\alpha}{\wn},\;\; Q = \frac{1}{2\zeta}$ \\
+        3 & \texttt{eq\_03\_duality\_alpha} & $\alphas = \frac{R}{2L},\;\; \alphap = \frac{1}{2RC}$ \\
+        4 & \texttt{eq\_04\_characteristic\_roots} & $s_{1,2} = -\zeta\wn \pm \wn\sqrt{\zeta^2 - 1}$ \\
+        5 & \texttt{eq\_05\_transfer\_function} & $H(s) = \frac{\wn^2}{s^2 + 2\zeta\wn s + \wn^2}$ \\
+        6 & \texttt{eq\_06\_overshoot\_wd} & $\Mp = e^{-\pi\zeta/\sqrt{1-\zeta^2}},\;\; \wdamp = \wn\sqrt{1-\zeta^2}$ \\
+        7 & \texttt{eq\_07\_resonance\_Mr} & $\Mr = \frac{1}{2\zeta\sqrt{1-\zeta^2}},\;\; \wres = \wn\sqrt{1-2\zeta^2}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.97\linewidth]{figures/renders/rlc_forearm_overlay.png}
+    \caption{Prueba de registro 1:1 (\texttt{rlc\_forearm\_overlay.png}): superposición sin desplazamiento de la franja de antebrazo izquierdo (esquemáticos duales, plano $s$ y respuesta al escalón) y las siete ecuaciones canónicas rotadas a $-45^\circ$.}
+    \label{fig:forearm_overlay}
+\end{figure}

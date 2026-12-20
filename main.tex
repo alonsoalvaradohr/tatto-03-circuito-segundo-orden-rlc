@@ -1,0 +1,164 @@
+\documentclass[11pt,a4paper,titlepage,oneside]{book}
+
+% =============================================================================
+% TATTO-03 — MASTER TECHNICAL DOSSIER (2026 AGNOSTIC STANDARD)
+% Topic: Second-Order RLC Circuit & Canonical Second-Order Differential Equation
+% Engine: LuaLaTeX (LuaHBTeX / TeX Live 2025/2026)
+% =============================================================================
+
+% --- Regional Language & Typography ---
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+
+% --- Page Geometry & Margins ---
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    top=25mm,
+    bottom=25mm,
+    left=25mm,
+    right=25mm,
+    footskip=12mm
+}
+
+% --- Modular Preambles Ingestion ---
+\input{preamble/packages.tex}
+\input{preamble/circuitikz_styles.tex}
+\input{preamble/macros.tex}
+
+% --- ISO 32000-1 Digital Twin File Embedding ---
+\usepackage{embedfile}
+
+% --- Typesetting Hygiene & Tolerances ---
+\emergencystretch 3em
+\hfuzz 1.0pt
+\vfuzz 1.0pt
+\hbadness 2000
+\vbadness 2000
+
+% --- Abstract Environment Definition for Book Class ---
+\newenvironment{abstract}{%
+    \begin{quotation}\small\noindent\textbf{\abstractname.---}\ignorespaces
+}{%
+    \end{quotation}\par\bigskip
+}
+
+% --- Hyperlinks, Bookmarks & PDF Metadata ---
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks = true,
+    linkcolor = black,
+    citecolor = black,
+    urlcolor = black,
+    pdftitle = {TATTO-03: Circuito RLC de Segundo Orden y Ecuacion Diferencial Canonica},
+    pdfauthor = {Proyecto Tatto - Estandar Multi-Agente 2026},
+    pdfsubject = {Dualidad RLC Serie-Paralelo, Plano s, Resonancia, Disipacion de Lyapunov y Validacion Cruzada},
+    pdfkeywords = {RLC, Second-Order ODE, Duality, Damping Ratio, Quality Factor, Bode Resonance, Lyapunov, LuaLaTeX, CircuiTikZ, PGFPlots}
+}
+\usepackage{cleveref}
+
+% =============================================================================
+% FRONTMATTER METADATA
+% =============================================================================
+\title{%
+    \vspace{-1.5cm}
+    \textbf{\huge Proyecto Tatto (TATTO-03):\\[4pt] Circuito RLC de Segundo Orden}\\[0.5cm]
+    \Large Ecuación Diferencial Canónica Agnóstica, Dualidad Serie--Paralelo, Plano $s$, Resonancia y Validación Computacional Cruzada
+}
+
+\author{%
+    \textbf{Arquitectura de Ingeniería Electrónica y}\\[0.08cm]
+    \textbf{Teoría de Circuitos (2026 Standard)}\\[0.2cm]
+    \textit{Dossier Técnico Autocontenido, Paramétricamente Agnóstico y Reproducible}
+}
+
+\date{\today}
+
+\begin{document}
+
+\frontmatter
+
+\hypersetup{pageanchor=false}
+\maketitle
+\hypersetup{pageanchor=true}
+
+\begin{abstract}
+Este dossier técnico formaliza de manera autocontenida, rigurosa y paramétricamente agnóstica el circuito RLC de segundo orden en sus dos topologías duales (serie excitado por tensión y paralelo excitado por corriente), correlacionándolo con la ecuación diferencial canónica de segundo orden, el lugar geométrico de polos en el plano $s$, la respuesta en frecuencia, la disipación energética de Lyapunov y gemelos digitales verificados cruzadamente.
+
+El contenido se articula en cuatro capítulos analíticos, una lámina vectorial maestra, plantillas \emph{fine-line} de antebrazo en tinta negra pura (\texttt{0 G / 0 g}) y un apéndice con cinco gemelos digitales embebidos bajo ISO~32000-1:
+\begin{enumerate}
+    \item \textbf{Formulación Canónica y Dualidad (Capítulo~\ref{chap:canonical_formulation}):} Lema~\ref{lem:time_scaling} (invariancia por adimensionalización temporal $\tau = \wn t$), dualidad exacta LVK/LCK entre RLC serie y paralelo ($\alphas = R/(2L)$, $\alphap = 1/(2RC)$, $Q = 1/(2\zeta)$), representación en espacio de estados y Teorema~\ref{thm:lyapunov_rlc} (estabilidad asintótica global vía energía de Lyapunov y LaSalle).
+    \item \textbf{Análisis Temporal y Frecuencial (Capítulo~\ref{chap:transient_frequency_analysis}):} raíces características en el plano $s$ para los cuatro regímenes ($\zeta = 0$, $0 < \zeta < 1$, $\zeta = 1$, $\zeta > 1$), respuestas al escalón en forma cerrada, métricas $\Mp$, $\tp$, $\ts$ y Teorema~\ref{thm:resonance} (frecuencia de resonancia $\wres$, pico $\Mr$ y ancho de banda de $-3\,\mathrm{dB}$).
+    \item \textbf{Diagrama Maestro y Plantillas Vectoriales (Capítulo~\ref{chap:master_diagram_and_stencils}):} lámina monocromática \texttt{standalone} con cuatro capas PGF aisladas (CircuiTikZ IEEE Std~315 + TikZ + PGFPlots), plantillas de antebrazo 1:1 con los Proyectos~01 y~04, y catálogo de siete ecuaciones individuales.
+    \item \textbf{Validación Computacional Cruzada (Capítulo~\ref{chap:computational_validation}):} demostración numérica del colapso agnóstico sobre tres circuitos físicos distintos (RF serie, audio serie y potencia/control paralelo dual) en Python (\texttt{DOP853}) y MATLAB~R2026b núcleo (\texttt{ode45}), con discrepancia global $\le 1.446\times 10^{-10}$, además de netlist portable SPICE3f5/NGSPICE embebido.
+\end{enumerate}
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\cleardoublepage
+
+% =============================================================================
+% MAINMATTER: CORE CHAPTERS
+% =============================================================================
+\mainmatter
+
+\input{chapters/01_canonical_formulation_body.tex}
+\input{chapters/02_transient_frequency_analysis_body.tex}
+\input{chapters/03_master_diagram_and_stencils_body.tex}
+\input{chapters/04_computational_validation_body.tex}
+
+% =============================================================================
+% BIBLIOGRAPHY (VERIFIED PRIMARY SOURCES)
+% =============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{alexander2021}
+C.~K.~Alexander y M.~N.~O.~Sadiku, \emph{Fundamentals of Electric Circuits}, 7th ed. McGraw-Hill, 2021. ISBN: 978-1260226409.
+
+\bibitem{nilsson2019}
+J.~W.~Nilsson y S.~A.~Riedel, \emph{Electric Circuits}, 11th ed. Pearson, 2019. ISBN: 978-0134746968.
+
+\bibitem{dorf2019}
+R.~C.~Dorf y J.~A.~Svoboda, \emph{Introduction to Electric Circuits}, 9th ed. Wiley, 2019. ISBN: 978-1118477502.
+
+\bibitem{desoer1969}
+C.~A.~Desoer y E.~S.~Kuh, \emph{Basic Circuit Theory}. McGraw-Hill, 1969. ISBN: 978-0070165755.
+
+\bibitem{ogata2010}
+K.~Ogata, \emph{Modern Control Engineering}, 5th ed. Pearson / Prentice Hall, 2010. ISBN: 978-0136156734.
+
+\bibitem{nise2019}
+N.~S.~Nise, \emph{Control Systems Engineering}, 8th ed. Wiley, 2019. ISBN: 978-1119474227.
+
+\bibitem{khalil2002}
+H.~K.~Khalil, \emph{Nonlinear Systems}, 3rd ed. Prentice Hall, 2002. ISBN: 978-0130673893.
+
+\bibitem{ieee315}
+IEEE / ANSI, \emph{Graphic Symbols for Electrical and Electronics Diagrams}, IEEE Std 315-1975 (R1993).
+
+\bibitem{circuitikz2025}
+M.~Redaelli, R.~G\'omez et al., \emph{CircuiTikZ Manual} (CTAN \texttt{circuitikz}, v1.8.5), 2025.
+
+\bibitem{pgf2023}
+T.~Tantau et al., \emph{The TikZ and PGF Packages Manual} (CTAN \texttt{pgf}, v3.1.10+), 2023.
+
+\bibitem{pgfplots2023}
+C.~Feuers\"anger, \emph{PGFPlots Package Manual} (CTAN \texttt{pgfplots}, v1.18.1+), 2023.
+
+\bibitem{ngspice2024}
+P.~Nenzi y H.~Vogt, \emph{NGSPICE User's Manual} (v42+, compatibilidad SPICE3f5), 2024.
+
+\bibitem{iso32000}
+ISO 32000-1, \emph{Document management --- Portable document format --- Part~1: PDF~1.7}, integrado mediante el paquete CTAN \texttt{embedfile}.
+
+\end{thebibliography}
+
+% =============================================================================
+% BACKMATTER: APPENDICES & EMBEDDED DIGITAL TWIN SOURCE ARTIFACTS
+% =============================================================================
+\appendix
+
+\input{appendices/A_digital_twins.tex}
+
+\end{document}

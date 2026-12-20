@@ -1,0 +1,73 @@
+% =============================================================================
+% TATTO-03 — APÉNDICE A: GEMELOS DIGITALES Y ARTEFACTOS EMBEBIDOS (ISO 32000-1)
+% =============================================================================
+
+\chapter[Gemelos Digitales]{Gemelos Digitales y Artefactos Computacionales Embebidos}
+\label{chap:appendix_digital_twins}
+
+\section{Incrustación Física bajo ISO 32000-1}
+\label{sec:iso_embedding}
+
+Con el fin de garantizar la reproducibilidad científica integral y la auditoría independiente de cada resultado tabular y gráfico presentado en el Capítulo~\ref{chap:computational_validation}, el presente archivo PDF contiene incrustados físicamente dentro de su estructura de objetos binarios (estándar ISO~32000-1~\cite{iso32000}, paquete \texttt{embedfile}) los cinco artefactos ejecutables y de datos primarios del proyecto:
+
+\begin{enumerate}
+    \item \textbf{Netlist Paramétrico Portable SPICE3f5/NGSPICE:} \texttt{rlc\_\allowbreak second\_\allowbreak order\_\allowbreak parametric.cir}
+    \item \textbf{Motor de Validación Agnóstica en Python (NumPy/SciPy):} \texttt{validate\_\allowbreak rlc\_\allowbreak agnostic.py}
+    \item \textbf{Motor Independiente de Validación Cruzada en MATLAB Núcleo (R2026b):} \texttt{validate\_\allowbreak rlc\_\allowbreak agnostic.m}
+    \item \textbf{Métricas y Trayectorias de Referencia (Python):} \texttt{results\_\allowbreak metrics.json}
+    \item \textbf{Métricas de Validación Cruzada Independiente (MATLAB):} \texttt{results\_\allowbreak metrics\_\allowbreak matlab.json}
+\end{enumerate}
+
+\noindent\textbf{Nota sobre ejecución SPICE:} el entorno anfitrión no dispone de \texttt{ngspice}; en consecuencia, \texttt{rlc\_second\_order\_parametric.cir} se embebe como gemelo digital portable compatible con SPICE3f5/NGSPICE (verificando subcircuitos serie y paralelo dual, barrido de $\zeta$ y análisis \texttt{.tran}/\texttt{.ac}), mientras que la validación numérica ejecutada 1:1 en este dossier se realizó de forma cruzada entre Python (\texttt{DOP853}) y MATLAB~R2026b núcleo (\texttt{ode45}).
+
+% --- Physical embedding into PDF object tree (pure ASCII descriptions) ---
+\embedfile[
+    desc={TATTO-03 Portable SPICE3f5/NGSPICE Parametric Series and Dual Parallel RLC Netlist},
+    filespec={rlc\_second\_order\_parametric.cir}
+]{simulations/spice/rlc_second_order_parametric.cir}
+
+\embedfile[
+    desc={TATTO-03 Python Agnostic Second-Order RLC Validation Engine (NumPy/SciPy DOP853)},
+    filespec={validate\_rlc\_agnostic.py}
+]{simulations/python/validate_rlc_agnostic.py}
+
+\embedfile[
+    desc={TATTO-03 Core MATLAB R2026b Cross-Validation Engine (ode45)},
+    filespec={validate\_rlc\_agnostic.m}
+]{simulations/matlab/validate_rlc_agnostic.m}
+
+\embedfile[
+    desc={TATTO-03 Python Reference Metrics, Physical Circuits, Regimes and Bode Data},
+    filespec={results\_metrics.json}
+]{simulations/python/results_metrics.json}
+
+\embedfile[
+    desc={TATTO-03 Independent MATLAB R2026b Cross-Validation Metrics Output},
+    filespec={results\_metrics\_matlab.json}
+]{simulations/matlab/results_metrics_matlab.json}
+
+\section{Instrucciones de Extracción y Reproducción}
+\label{sec:reproduction_instructions}
+
+Los cinco archivos pueden extraerse directamente desde el panel de adjuntos de cualquier lector compatible con ISO~32000-1 o mediante \texttt{pdfdetach -saveall main.pdf} (Poppler). Ubicados en \texttt{simulations/\{spice,python,matlab\}/}, la reproducción completa se ejecuta con:
+
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}\small
+    \item \textbf{Python 3.10+ (\texttt{numpy}, \texttt{scipy}, \texttt{matplotlib}):}
+    \vspace{-4pt}\begin{verbatim}
+python simulations/python/validate_rlc_agnostic.py
+    \end{verbatim}\vspace{-6pt}
+    \item \textbf{MATLAB R2024b--R2026b (núcleo estándar, sin toolboxes requeridos):}
+    \vspace{-4pt}\begin{verbatim}
+matlab -batch "run('simulations/matlab/validate_rlc_agnostic.m')"
+    \end{verbatim}\vspace{-6pt}
+    \item \textbf{NGSPICE / SPICE3f5 (estación externa con simulador instalado):}
+    \vspace{-4pt}\begin{verbatim}
+ngspice -b simulations/spice/rlc_second_order_parametric.cir
+    \end{verbatim}\vspace{-6pt}
+    \item \textbf{Compilación del diagrama maestro standalone y dossier principal:}
+    \vspace{-4pt}\begin{verbatim}
+lualatex figures/tikz/master_rlc_second_order.tex
+lualatex main.tex
+lualatex main.tex
+    \end{verbatim}
+\end{itemize}
